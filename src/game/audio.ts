@@ -1,0 +1,107 @@
+import { settings } from './save'
+import type { Room } from '../world/room'
+export class Sound {
+  private ctx?: AudioContext
+  private master?: GainNode
+  private noise?: AudioBuffer
+  private hum?: GainNode
+  private walked = 0
+  constructor(private room: Room) {}
+  start() {
+    if (!window.AudioContext) return
+    if (!this.ctx) {
+      const c = (this.ctx = new AudioContext())
+      this.master = c.createGain()
+      this.master.connect(c.destination)
+      const impulse = c.createBuffer(2, c.sampleRate * 2.35, c.sampleRate)
+      for (let i = 0; i < 2; i++) {
+        const a = impulse.getChannelData(i)
+        for (let j = 0; j < a.length; j++) a[j] = (Math.random() - 0.5) * Math.pow(1 - j / a.length, 3)
+      }
+      const echo = c.createConvolver()
+      echo.buffer = impulse
+      const wet = c.createGain()
+      wet.gain.value = 0.28
+      this.master.connect(echo)
+      echo.connect(wet)
+      wet.connect(c.destination)
+      this.noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate)
+      const a = this.noise.getChannelData(0)
+      for (let j = 0; j < a.length; j++) a[j] = 2 * Math.random() - 1
+      const wind = c.createBufferSource()
+      wind.buffer = this.noise
+      wind.loop = true
+      const f = c.createBiquadFilter()
+      f.type = 'bandpass'
+      f.frequency.value = this.room.ambience.wind
+      f.Q.value = 0.8
+      const gain = c.createGain()
+      gain.gain.value = 0.125
+      wind.connect(f)
+      f.connect(gain)
+      gain.connect(this.master)
+      wind.start()
+      this.hum = c.createGain()
+      this.hum.gain.value = 0.033
+      this.hum.connect(this.master)
+      for (const n of [1, 1.009, 1.5, 2.005]) {
+        const o = c.createOscillator()
+        o.frequency.value = this.room.ambience.drone * n
+        o.connect(this.hum)
+        o.start()
+      }
+    }
+    this.volume()
+    void this.ctx.resume().catch(() => {})
+  }
+  volume() {
+    if (this.ctx && this.master)
+      this.master.gain.setTargetAtTime(settings.muted ? 0 : settings.volume, this.ctx.currentTime, 0.018)
+  }
+  suspend() {
+    void this.ctx?.suspend().catch(() => {})
+  }
+  private strike(f: number, level: number, duration: number, time: number, rustle = false) {
+    const c = this.ctx
+    if (!c || !this.master || !this.noise) return
+    const amp = c.createGain()
+    amp.gain.setValueAtTime(0, time)
+    amp.gain.linearRampToValueAtTime(level, time + 0.009)
+    amp.gain.exponentialRampToValueAtTime(0.0001, time + duration)
+    amp.connect(this.master)
+    if (rustle) {
+      const o = c.createBufferSource()
+      o.buffer = this.noise
+      const filter = c.createBiquadFilter()
+      filter.frequency.value = f
+      o.connect(filter)
+      filter.connect(amp)
+      o.start(time, Math.random())
+      o.stop(time + duration)
+    } else {
+      const o = c.createOscillator()
+      o.frequency.value = f
+      o.connect(amp)
+      o.start(time)
+      o.stop(time + duration)
+    }
+  }
+  step(d: number, x: number, z: number) {
+    if (!this.ctx) return
+    this.hum?.gain.setTargetAtTime(0.025 + 0.034 / (1 + x * x + z * z), this.ctx.currentTime, 0.2)
+    this.walked += d
+    if (this.walked < 0.88) return
+    this.walked %= 0.88
+    const t = this.ctx.currentTime
+    this.strike(580, 0.58, 0.17, t, true)
+    this.strike(95 + Math.random() * 12, 0.16, 0.24, t)
+    this.strike(1400, 0.12, 0.13, t + 0.068, true)
+  }
+  chord(complete: boolean) {
+    const t = this.ctx?.currentTime
+    if (t === undefined) return
+    const notes = complete ? [81, 162, 243, 324, 405, 486] : [108, 162, 216]
+    notes.forEach((n, i) => this.strike(n, 0.13, 2.8, t + i * 0.146))
+    this.strike(354, 0.16, 1.6, t, true)
+  }
+}

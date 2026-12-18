@@ -1,0 +1,155 @@
+import * as T from 'three'
+import { architecture } from '../world/hall'
+import { hall } from '../world/room'
+import { settings, type Quality } from '../game/save'
+import { economy } from './economy'
+import { palette } from './materials'
+import { illuminate } from './lighting'
+import type { Player } from '../game/player'
+const presets = {
+  low: { ratio: 0.8, pixels: 570000, shadow: 0, reflection: 0 },
+  medium: { ratio: 1.15, pixels: 1130000, shadow: 1024, reflection: 320 },
+  high: { ratio: 2, pixels: 2750000, shadow: 2048, reflection: 720 },
+}
+export class View {
+  scene = new T.Scene()
+  camera = new T.PerspectiveCamera(62, 1, 0.048, 70)
+  mirrorCamera = new T.PerspectiveCamera()
+  target = new T.WebGLRenderTarget(4, 4)
+  mats = palette()
+  model = architecture(this.mats)
+  private economy = economy(this.model.room, this.mats)
+  light = illuminate(this.scene, hall, this.mats)
+  renderer: T.WebGLRenderer
+  width = 0
+  height = 0
+  scale = 1
+  elapsed = 0
+  frames = 0
+  private previous = new T.Matrix4()
+  private dirty = true
+  private lastReflection = -1
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new T.WebGLRenderer({
+      canvas,
+      powerPreference: 'high-performance',
+      antialias: true,
+      alpha: false,
+    })
+    this.renderer.toneMapping = T.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 0.98
+    this.scene.add(this.model.room)
+    this.renderer.shadowMap.type = T.PCFShadowMap
+    this.renderer.shadowMap.autoUpdate = false
+    this.configure(settings.quality)
+  }
+  configure(q: Quality) {
+    const p = presets[q]
+    this.economy.apply(q === 'low')
+    this.renderer.shadowMap.type = q === 'high' ? T.PCFShadowMap : T.PCFSoftShadowMap
+    const sun = this.light.sun
+    this.renderer.shadowMap.enabled = sun.castShadow = p.shadow > 0
+    sun.shadow.map?.dispose()
+    sun.shadow.map = null
+    sun.shadow.mapSize.set(p.shadow, p.shadow)
+    this.renderer.shadowMap.needsUpdate = true
+    this.light.dust.geometry.setDrawRange(0, q === 'high' ? 1350 : q === 'low' ? 185 : 680)
+    this.model.fillets.visible = q !== 'low'
+    this.light.shafts.visible = q !== 'low'
+    this.mats.reflect.value = q === 'high' ? 1 : q === 'low' ? 0 : 0.8
+    this.mats.mirror.value = this.target.texture
+    this.scale = 1
+    this.frames = this.elapsed = 0
+    this.resize()
+  }
+  resize() {
+    const w = (this.width = window.innerWidth),
+      h = (this.height = window.innerHeight)
+    const p = presets[settings.quality]
+    const ratio = Math.min(devicePixelRatio, p.ratio, Math.sqrt(p.pixels / (w * h))) * this.scale
+    this.renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false)
+    this.target.setSize(Math.max(4, p.reflection), Math.max(4, Math.round((p.reflection * h) / w)))
+    this.dirty = true
+  }
+  adapt(seconds: number) {
+    this.elapsed += seconds
+    this.frames++
+    if (this.elapsed < 3) return
+    const fps = this.frames / this.elapsed
+    const next = T.MathUtils.clamp(
+      this.scale + (fps < 14 ? -0.23 : fps < 27 ? -0.09 : fps > 53 ? 0.04 : 0),
+      0.5,
+      1,
+    )
+    if (next !== this.scale) {
+      this.scale = next
+      this.resize()
+    }
+    this.elapsed = this.frames = 0
+    return fps
+  }
+  compose(player: Player, menu: boolean) {
+    const c = this.camera,
+      w = this.width,
+      h = this.height
+    c.clearViewOffset()
+    c.aspect = w / h
+    if (menu) {
+      const narrow = w / h < 0.97
+      c.position.set(0, 1.14, narrow ? 5.4 : 2.02)
+      c.rotation.set(0, 0, 0, 'YXZ')
+      c.fov = narrow ? 65 : 52
+      c.setViewOffset(w, h, narrow ? 0 : -w * 0.188, narrow ? -h * 0.038 : -h * 0.126, w, h)
+    } else {
+      c.position.set(player.x, player.eye, player.z)
+      c.rotation.set(player.pitch, player.yaw, 0, 'YXZ')
+      c.fov = w < h ? 76 : 63
+    }
+    c.updateProjectionMatrix()
+    c.updateMatrixWorld()
+  }
+  draw(t: number) {
+    const { camera, renderer, scene, mirrorCamera: cam } = this
+    const moved = !this.previous.equals(camera.matrixWorld)
+    if (
+      this.mats.reflect.value > 0 &&
+      (this.dirty ||
+        (moved && t - this.lastReflection >= (settings.quality === 'medium' ? 0.048 : 0)) ||
+        t - this.lastReflection > 1)
+    ) {
+      this.dirty = false
+      this.lastReflection = t
+      this.previous.copy(camera.matrixWorld)
+      cam.copy(camera)
+      cam.position.y *= -1
+      cam.rotation.x *= -1
+      cam.updateMatrixWorld()
+      this.mats.matrix.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
+      this.model.paving.visible = false
+      // Exclude the floor and avoid sampling our own render target.
+      this.mats.mirror.value = null
+      renderer.setRenderTarget(this.target)
+      renderer.render(scene, cam)
+      renderer.setRenderTarget(null)
+      this.mats.mirror.value = this.target.texture
+      this.model.paving.visible = true
+    }
+    renderer.render(scene, camera)
+  }
+  dispose() {
+    this.scene.traverse((o) => {
+      if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Sprite) {
+        o.geometry.dispose()
+        if (o instanceof T.InstancedMesh) o.dispose()
+        o.material.map?.dispose()
+        o.material.dispose()
+      }
+    })
+    this.economy.dispose()
+    this.mats.noise.dispose()
+    this.target.dispose()
+    this.light.env.dispose()
+    this.light.sun.shadow.dispose()
+    this.renderer.dispose()
+  }
+}

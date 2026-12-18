@@ -1,0 +1,34 @@
+import type { Player } from './player'
+import { save, story } from './save'
+export function focus(p: Player) {
+  for (const o of p.room.objects) {
+    const dx = o.x - p.x,
+      dz = o.z - p.z,
+      dy = o.y - p.eye
+    const distance = Math.hypot(dx, dz)
+    if (distance > o.range) continue
+    const facing = -(Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz)
+    const dot = (facing * Math.cos(p.pitch) + dy * Math.sin(p.pitch)) / Math.hypot(distance, dy)
+    if (o.id === 'dial' && distance < 1.55 && p.pitch < 0.22) return o.id
+    if (dot > (o.id === 'dial' ? 0.6 : 0.68)) return o.id
+  }
+  return null
+}
+export function prompt(id: ReturnType<typeof focus>) {
+  if (id === 'dial') return story.resonant ? 'Sound the seal' : 'Awaken the seal'
+  if (id === 'throne')
+    return story.awakened ? 'Echo the oath' : story.resonant ? 'Bind the seal' : 'Touch the throne'
+  return ''
+}
+export function interact(id: ReturnType<typeof focus>) {
+  if (!id) return ''
+  if (id === 'throne' && !story.resonant) return 'The throne is silent. A light stirs in the floor seal.'
+  const done = story.awakened
+  story.resonant = true
+  if (id === 'throne') story.awakened = true
+  save()
+  if (done) return 'The palace remembers your oath.'
+  return story.awakened
+    ? 'The oath is sealed. The palace wakes.'
+    : 'The seal answers. Its echo calls from the throne.'
+}

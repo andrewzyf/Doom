@@ -1,0 +1,242 @@
+import * as T from 'three'
+import { Kit, polygon, rad } from '../render/kit'
+import type { Palette } from '../render/materials'
+import { bays, lamps, sides } from './room'
+import { throne } from './throne'
+import { floors, steps } from './floor'
+
+function sanctuary(m: Palette) {
+  const k = new Kit()
+  k.box(m.black, 0, 8, -13.9, 23, 18, 0.75)
+  for (const s of sides) {
+    // Backlit bays and the narrow, raised tracery strips on the forward piers.
+    for (const [x, w, h] of [
+      [1.57, 2.99, 13.76],
+      [4.51, 2.7, 11.54],
+      [8.37, 1.76, 10.42],
+    ]) {
+      const z = -13.42
+      k.plane(x < 5 ? m.main : m.side, x * s, h * 0.5, z, w, h)
+      for (const side of sides) {
+        k.box(m.iron, (x + (side * w) / 2) * s, h / 2, z + 0.094, 0.145, h, 0.28)
+        k.box(m.bronze, (x + side * (w / 2 + 0.08)) * s, h / 2, z + 0.21, 0.035, h, 0.105)
+      }
+      for (let j = 1; j < 5; j++) k.box(m.iron, s * x, (h * j) / 5, z + 0.03, w, 0.053, 0.078)
+      k.box(m.iron, s * x, h * 0.49, z + 0.04, 0.053, h, 0.086)
+      for (const a of sides)
+        k.line(m.iron, [x * s, h - 3, z + 0.107], [(x + (a * w) / 2) * s, h - 5, z + 0.107], 0.13, 0.11)
+    }
+    const zone = polygon(
+      [
+        [0, 0],
+        [0.3, 0],
+        [2.58, 5.6],
+        [2.58, 14],
+        [0, 14],
+      ].map(([x, y]) => [s * x, y]),
+      1.25,
+      0.038,
+    )
+    k.place(zone, m.black, s * 3.68, 2, -12.05)
+    for (let i = 0; i < 4; i++)
+      k.line(
+        i === 0 ? m.gold : m.iron,
+        [s * (3.85 + i * 0.14), 2.2, -11.38],
+        [s * (6.25 + i * 0.14), 8.22, -11.38],
+        0.063,
+        0.08,
+      )
+    for (const [x, z, h] of [
+      [3.72, -11.77, 11.5],
+      [6.38, -12.6, 10.3],
+      [9.89, -12.99, 9.13],
+    ]) {
+      k.box(m.black, x * s, 7, z, 1.07, 14, 1.12)
+      for (const t of sides) {
+        k.box(m.bronze, s * x + t * 0.363, h * 0.5 + 1.1, z + 0.59, 0.059, h, 0.114)
+        k.box(m.iron, s * x + t * 0.469, h * 0.5 + 1.1, z + 0.6, 0.091, h + 1, 0.175)
+      }
+      for (let j = 0; j < 3; j++)
+        k.plane(m.jewel, x * s, 1.2 + (h * (j + 0.5)) / 3, z + 0.62, 0.62, h / 3)
+      for (let j = 0; j <= 3; j++)
+        k.box(m.bronze, x * s, 1.2 + (h * j) / 3, z + 0.663, 0.82, 0.076, 0.15)
+      k.box(m.stone, s * x, 0.72, z, 1.29, 1.44, 1.43)
+      k.box(m.bronze, s * x, 1.45, z, 1.31, 0.09, 1.45)
+    }
+  }
+  return k.finish()
+}
+
+function arcade(m: Palette) {
+  const k = new Kit(true),
+    trim = new Kit()
+  for (const s of sides) {
+    for (const z of bays) {
+      const x = 6.8 * s
+      k.box(m.black, x, 7.35, z, 1.38, 15, 1.38)
+      for (const [y, w, h, mat] of [
+        [0.19, 1.97, 0.38, m.stone],
+        [0.425, 1.87, 0.09, m.bronze],
+        [0.78, 1.75, 0.63, m.black],
+        [1.14, 1.83, 0.085, m.gold],
+        [1.27, 1.71, 0.17, m.iron],
+        [8.86, 1.7, 0.24, m.bronze],
+        [9.1, 1.86, 0.27, m.black],
+        [9.34, 2.02, 0.22, m.gold],
+        [9.69, 2.16, 0.5, m.stone],
+      ] as const)
+        k.box(mat, x, y, z, w, h, w, 0, 0.032)
+      for (let a = 0; a < 4; a++) {
+        const sin = Math.sin((a * Math.PI) / 2),
+          cos = Math.cos((a * Math.PI) / 2)
+        for (let i = -2; i <= 2; i++) {
+          const dx = i * 0.288
+          k.box(
+            m.iron,
+            x + cos * dx + sin * 0.72,
+            5.049,
+            z + cos * 0.72 - sin * dx,
+            0.18,
+            7.43,
+            0.182,
+            (a * Math.PI) / 2,
+          )
+          trim.box(
+            Math.abs(i) === 2 ? m.gold : m.bronze,
+            x + cos * dx + sin * 0.817,
+            5.06,
+            z + cos * 0.817 - sin * dx,
+            0.031,
+            7.42,
+            0.038,
+            (a * Math.PI) / 2,
+          )
+        }
+      }
+      // The diagonal haunch carries the cross rib.
+      for (let i = 0; i < 3; i++) {
+        const d = i * 0.24
+        k.line(
+          i === 2 ? m.bronze : m.black,
+          [s * 6.55, 7.7 + d, z],
+          [s * 3.49, 13.1 + d, z],
+          i === 2 ? 0.065 : 0.32,
+          1.06,
+        )
+      }
+      k.line(m.stone, [s * 3.52, 13.19, z], [0, 14.65, z], 0.42, 1.08)
+      k.line(m.bronze, [s * 3.52, 12.94, z], [0, 14.4, z], 0.052, 1.12)
+      k.line(m.iron, [s * 6.86, 8.62, z], [s * 11, 11.89, z], 0.46, 0.82)
+    }
+  }
+  return [k.finish(), trim.finish()]
+}
+function walls(m: Palette) {
+  const k = new Kit()
+  for (const s of sides) {
+    k.box(m.black, s * 11.32, 7, 2, 0.6, 16, 32)
+    for (let i = 0; i < 5; i++) {
+      const z = -10.6 + i * 6
+      for (let j = -1; j <= 1; j++) {
+        const zz = z + j * 1.42,
+          h = j ? 7.25 : 10.45
+        for (let t = 0; t < 2; t++)
+          k.plane(m.side, 10.96 * s, 1.41 + ((t + 0.5) * h) / 2, zz, 1.185, h * 0.5, -s * rad * 90)
+        for (const a of sides) {
+          k.box(m.iron, 10.78 * s, h / 2 + 1.4, zz + a * 0.669, 0.43, h + 0.4, 0.155)
+          k.box(m.bronze, 10.54 * s, h / 2 + 1.4, zz + a * 0.65, 0.058, h + 0.45, 0.041)
+          k.line(m.gold, [10.5 * s, h + 1.58, zz + 0.68 * a], [10.5 * s, h + 2.71, zz], 0.066)
+        }
+        for (let t = 0; t < 4; t++) k.box(m.iron, 10.84 * s, 1.41 + (h * t) / 4, zz, 0.29, 0.069, 1.24)
+      }
+      k.box(m.stone, s * 10.84, 0.531, z, 0.54, 1.45, 5.96)
+      k.box(m.bronze, s * 10.76, 1.304, z, 0.63, 0.08, 5.96)
+      k.box(m.iron, s * 10.85, 6.72, z + 2.89, 0.72, 15, 0.98)
+    }
+    k.box(m.stone, s * 7.77, 6.77, 10.6, 6.5, 16, 1.15)
+    k.box(m.black, s * 4.52, 6, 10.5, 1.3, 14, 1.3)
+    for (let i = -2; i <= 2; i++)
+      k.box(i % 2 ? m.iron : m.bronze, s * (4.52 + i * 0.24), 5, 11.21, 0.144, 12, 0.145)
+    k.box(m.iron, s * 4.52, 0, 10.5, 1.45, 1.92, 1.45)
+    k.box(m.bronze, s * 4.52, 0.986, 10.5, 1.46, 0.09, 1.46)
+    for (const a of sides) {
+      k.box(m.iron, s * 8.43, 4.45, 10.59 + a * 0.637, 2.59, 10.62, 0.18)
+      k.plane(m.jewel, s * 8.43, 4.85, 10.59 + a * 0.743, 0.95, 7.6, a === 1 ? 0 : Math.PI)
+    }
+    k.line(m.stone, [s * 4.64, 5.68, 10.5], [0, 10.3, 10.5], 0.69, 1.31)
+    k.line(m.gold, [s * 4.64, 5.21, 10.5], [0, 9.85, 10.5], 0.068, 1.32)
+    k.box(m.black, s * 7, 12, 2, 8, 0.54, 32)
+    k.line(m.iron, [s * 7, 10.6, 2], [0, 15.28, 2], 0.71, 32)
+    for (let i = 0; i < 6; i++) k.box(m.bronze, s * i, 14.74 - i * 0.67, 2, 0.07, 0.082, 32)
+  }
+  // Closed double portal on the entry landing.
+  k.box(m.stone, 0, 7, 18.18, 22, 16, 0.65)
+  for (const s of sides) {
+    k.box(m.iron, 1.72 * s, 3.63, 17.74, 3.41, 9.1, 0.235)
+    for (let i = 0; i < 7; i++) {
+      k.box(i % 2 ? m.iron : m.bronze, s * (3.48 + i * 0.15), 5.56, 17.62, 0.13, 13, 0.27)
+      k.line(m.gold, [s * (3.48 + i * 0.15), 7.5, 17.48], [0, 11 + i * 0.15, 17.48], 0.062)
+    }
+    for (const d of [0, 0.18, 2.91, 3.16]) k.box(m.bronze, s * (d + 0.09), 3.58, 17.59, 0.08, 9.02, 0.1)
+    k.plane(m.jewel, s * 6.56, 4.9, 17.71, 1.08, 9, Math.PI)
+    for (let i = 0; i < 3; i++) {
+      const y = 0.86 + 2.66 * i
+      for (const a of sides)
+        for (const t of sides)
+          k.line(m.gold, [s * 1.64 + a * 1.2, y, 17.56], [s * 1.64, y + t * 1.31, 17.56], 0.05)
+    }
+    k.box(m.gold, s * 0.32, 1, 17.512, 0.093, 1.1, 0.163)
+  }
+  return k.finish()
+}
+export function bowls(m: Palette) {
+  const k = new Kit()
+  for (const [z, u] of lamps)
+    for (const s of sides) {
+      const x = u * s,
+        base = z > 10 ? -0.9 : 0
+      for (const [h, r, d, r2, mat] of [
+        [0.062, 0.41, 0.124, 0.45, m.iron],
+        [0.148, 0.32, 0.055, 0.37, m.gold],
+        [0.235, 0.14, 0.142, 0.32, m.bronze],
+        [1.08, 0.084, 1.67, 0.126, m.iron],
+        [1.875, 0.37, 0.19, 0.129, m.bronze],
+        [1.992, 0.47, 0.075, 0.386, m.gold],
+        [2.095, 0.475, 0.18, 0.43, m.lamp],
+        [2.202, 0.505, 0.043, 0.485, m.bronze],
+      ] as const)
+        k.cyl(mat, x, base + h, z, r, d, r2, 32)
+      for (let j = 0; j < 8; j++) {
+        const a = (j * Math.PI) / 4,
+          dx = Math.sin(a),
+          dz = Math.cos(a)
+        k.line(
+          m.bronze,
+          [x + 0.199 * dx, base + 0.185, z + 0.199 * dz],
+          [x + 0.309 * dx, base + 1.971, z + 0.309 * dz],
+          0.036,
+        )
+        k.line(
+          m.bronze,
+          [x + 0.4 * dx, base + 1.961, z + 0.4 * dz],
+          [x + 0.49 * dx, base + 2.215, z + 0.49 * dz],
+          0.047,
+        )
+      }
+    }
+  for (const s of sides) {
+    const x = 3.72 * s
+    k.cyl(m.iron, x, 1.63, -10.68, 0.164, 3.26, 0.242)
+    k.cyl(m.bronze, x, 3.22, -10.68, 0.492, 0.35, 0.135)
+    k.cyl(m.gold, x, 3.405, -10.68, 0.515, 0.08)
+    k.cyl(m.amber, x, 3.46, -10.68, 0.442, 0.038)
+  }
+  return k.finish()
+}
+export function architecture(m: Palette) {
+  const room = new T.Group(),
+    paving = floors(m)
+  const [columns, fillets] = arcade(m)
+  room.add(paving, steps(m), columns, fillets, walls(m), sanctuary(m), throne(m), bowls(m))
+  return { room, paving, fillets }
+}
