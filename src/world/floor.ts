@@ -1,6 +1,6 @@
 import { Kit, rad } from '../render/kit'
 import type { Palette } from '../render/materials'
-import { dais, gate, sides } from './room'
+import { dais, gate, landingY, passage, sides } from './room'
 
 export function floors(m: Palette) {
   const k = new Kit()
@@ -11,7 +11,15 @@ export function floors(m: Palette) {
       k.box((i + j) % 2 === 0 ? m.floor : m.inset, i * 2 + 1, -0.05, j * 2 + 1, 1.989, 0.1, 1.989)
   for (const s of sides) {
     for (const d of [4.38, 4.5, 4.78, 8.86, 9.02])
-      k.box(d === 4.5 ? m.gold : m.bronze, s * d, 0.003, -1.8, d === 4.5 ? 0.075 : 0.028, 0.008, 23.6)
+      k.box(
+        d === 4.5 ? m.gold : m.bronze,
+        s * d,
+        0.003,
+        -1.8,
+        d === 4.5 ? 0.075 : 0.028,
+        0.008,
+        23.6,
+      )
     for (let i = -6; i < 5; i++) {
       k.box(m.bronze, s * 4.62, 0.008, i * 2, 0.22, 0.011, 0.22, Math.PI / 4)
       k.box(m.gold, s * 4.62, 0.016, i * 2, 0.1, 0.01, 0.1, Math.PI / 4)
@@ -45,7 +53,16 @@ export function floors(m: Palette) {
       z = Math.cos(a) * r
     const dx = Math.sin(b) * s - x,
       dz = Math.cos(b) * s - z
-    k.box(mat, x + dx / 2, y - 0.005, z + dz / 2, width, 0.01, Math.hypot(dx, dz), Math.atan2(dx, dz))
+    k.box(
+      mat,
+      x + dx / 2,
+      y - 0.005,
+      z + dz / 2,
+      width,
+      0.01,
+      Math.hypot(dx, dz),
+      Math.atan2(dx, dz),
+    )
   }
   for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8
@@ -106,11 +123,11 @@ export function steps(m: Pick<Palette, 'black' | 'stone' | 'bronze' | 'gold'>) {
     }
   }
   // The landing itself forms the bottom tread.
-  const base = -gate.rise * gate.steps
+  const base = landingY
   const start = gate.z + (gate.steps - 1) * gate.run + edge
-  k.box(m.black, 0, base - 0.08, (start + 18.3) / 2, 22, 0.16, 18.3 - start)
+  k.box(m.black, 0, base - 0.08, (start + passage.end) / 2, 22, 0.16, passage.end - start)
   for (let i = -3; i <= 3; i++)
-    for (let j = -1; j <= 1; j++) {
+    for (let j = -1; j <= 0; j++) {
       const x = i * 3.5,
         z = j * 3.5 + 14.7
       k.box(m.stone, x, base + 0.001, z, 2.33, 0.009, 2.33, rad * 45)

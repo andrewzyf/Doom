@@ -4,7 +4,9 @@ An unofficial first-person exploration game inspired by the palace in *Avengers:
 
 ![The title screen rendered in the game](docs/title.jpg)
 
-**First playable · 0.1.0.** One room and its entry landing, with a returning path to the gate. The seal and throne tell a short original story through light, motion and sound. The game does not reproduce a film sequence. [Research and estimated dimensions](REFERENCE.md) accompany the implementation.
+**Two connected rooms.** Turn around at the entrance, walk through the open arch and descend to the gallery. Stand near the centre of the inlaid circle and face the painting on your right. Tap **Trace the gilded arc** or press **E**. The mural, seal and throne are optional discoveries. Walk back through the same arch or use **Return to gate** in the pause menu.
+
+[Gallery](docs/gallery.jpg) · [Mural](docs/mural.jpg) · [Return view](docs/gallery-return.jpg) · [Evidence](REFERENCE.md) · [Expansion plan](PALACE_PLAN.md)
 
 [Hall](docs/hall.jpg) · [Throne detail](docs/throne.jpg) · [Landscape touch controls](docs/touch.jpg)
 
@@ -53,7 +55,7 @@ Select **Settings → Show FPS** for a reading averaged over at least three seco
 | Medium (default) | 1.13 million | Physically based finishes, 1024² cached shadows, 320 px floor reflection, light shafts |
 | High | 2.75 million | 2048² cached shadows, 720 px reflection, higher display scale and particle budget |
 
-During play, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. There is no full-screen bloom, real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
+During play, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. Both rooms stay in memory, with the adjacent room culled when the doorway is out of view. There is no full-screen bloom, real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
 
 ## Project guide
 
@@ -61,13 +63,15 @@ TypeScript, Three.js, WebGL 2, Vite, HTML/CSS and the Web Audio API. No physics 
 
 - `src/main.ts` coordinates startup, play, pause, visibility and recovery.
 - `src/world/room.ts` owns room data, spawn, collision, elevations, exits, lighting, ambience and interactive targets. `hall.ts`, `floor.ts` and `throne.ts` build it from reusable parts.
-- `src/render/` handles material shaders, procedural textures, instancing, lighting, camera, quality, disposal and an optional lazy glTF/GLB loader. The first room uses procedural meshes exclusively.
+- `src/render/` handles material shaders, procedural textures, instancing, lighting, camera, quality, disposal and an optional lazy glTF/GLB loader. The architecture is procedural. The gallery uses one locally packaged painting.
 - `src/game/` handles the walking controller, independent pointers, audio synthesis, prompts, persistence and menus. `tests/` exercises movement, recovery, collision and progression.
 
-For the next room, define a second room and a connected portal, add a room transition with explicit resource release, and test the approach from both directions. Only the current room is loaded in this version. Priority work is physical iPad profiling, checking more angles of the entry and rear wall, then investigating the mural gallery. No exterior or tower connection is assumed.
+- `src/world/galleryRoom.ts` defines the lower gallery and stair heights. `palace.ts` resolves the two-way connection. `gallery.ts`, `galleryFloor.ts` and `mural.ts` build the new room.
+
+Next priorities are physical iPad profiling and a short passage to the processional stair. The connection between the current rooms is original. The far window is the present exploration limit.
 
 ## Credits
 
-All game geometry, patterns, illumination effects and sounds were built for this project. The font is Cinzel by the Cinzel Project Authors, bundled through Fontsource under the SIL Open Font License 1.1. Three.js is distributed under MIT. See [bundled notices](public/THIRD_PARTY_NOTICES.txt). Film images and soundtrack are excluded. Marvel names and the referenced film belong to their respective owners. This personal fan project is unaffiliated.
+All game geometry, patterns, illumination effects and sounds were built for this project. The original gallery painting (`public/meridian.webp`) was generated with OpenAI image generation for this game. No film frame is used as a texture. The font is Cinzel by the Cinzel Project Authors, bundled through Fontsource under the SIL Open Font License 1.1. Three.js is distributed under MIT. See [bundled notices](public/THIRD_PARTY_NOTICES.txt). Film images and soundtrack are excluded. Marvel names and the referenced film belong to their respective owners. This personal fan project is unaffiliated.
 
 See [test notes](docs/QA.md) for actual browser coverage, performance measurements and hardware limitations.

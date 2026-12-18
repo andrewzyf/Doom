@@ -6,11 +6,23 @@ import { lamps, sides, top, dais, type Room } from '../world/room'
 export function illuminate(scene: T.Scene, room: Room, m: Palette) {
   const { sky, ground, fog } = room.lighting
   scene.background = new T.Color(0x0b1a19)
-  scene.fog = new T.FogExp2(0x25433a, fog)
+  const hazeColor = new T.FogExp2(0x25433a, fog)
+  scene.fog = hazeColor
+  const hemisphere = new T.HemisphereLight(sky, ground, 0.86)
+  const skyColor = hemisphere.color.clone(),
+    groundColor = hemisphere.groundColor.clone()
+  const target = new T.Color()
   const sun = new T.DirectionalLight(0xffe1a3, 3.5)
   sun.position.set(6.4, 11, -9.6)
   sun.target.position.set(0, 0, -2)
-  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 14, bottom: -10, near: 0.2, far: 39 })
+  Object.assign(sun.shadow.camera, {
+    left: -12,
+    right: 12,
+    top: 14,
+    bottom: -10,
+    near: 0.2,
+    far: 39,
+  })
   sun.shadow.normalBias = 0.028
   sun.shadow.bias = -0.0003
   const key = new T.PointLight(0xffd482, 25, 10, 1.8)
@@ -19,7 +31,7 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
   glow.position.set(0, 1.35, 0)
   const rim = new T.DirectionalLight(0x9fcfc4, 0.59)
   rim.position.set(-6, 5, 4)
-  scene.add(new T.HemisphereLight(sky, ground, 0.86), sun, sun.target, key, rim, glow)
+  scene.add(hemisphere, sun, sun.target, key, rim, glow)
   // A small light probe supplies broad reflections on metal and marble.
   const env = canvas(512, 256, (c) => {
     c.fillStyle = '#424f48'
@@ -34,6 +46,8 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
   env.mapping = T.EquirectangularReflectionMapping
   scene.environment = env
   scene.environmentIntensity = 0.49
+  const effects = new T.Group()
+  scene.add(effects)
   const haze = (
     x: number,
     y: number,
@@ -57,7 +71,7 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
     a.scale.set(w, h, 1)
     a.position.set(x, y, z)
     a.renderOrder = 4
-    scene.add(a)
+    effects.add(a)
     return a
   }
   const fire: T.Sprite[] = []
@@ -138,7 +152,7 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
     a.rotation.set(-0.33, -0.49, 0.83)
     shafts.add(a)
   }
-  scene.add(shafts)
+  effects.add(shafts)
   const rng = random(428)
   const geometry = new T.BufferGeometry()
   const motes = new Float32Array(3 * 1350)
@@ -160,7 +174,7 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
       blending: T.AdditiveBlending,
     }),
   )
-  scene.add(dust)
+  effects.add(dust)
   const sigil = new T.Group()
   for (let i = 0; i < 3; i++) {
     const circle = new T.Mesh(new T.RingGeometry(1.32 + i * 0.076, 1.329 + i * 0.076, 96), m.green)
@@ -168,7 +182,7 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
     sigil.add(circle)
   }
   sigil.position.y = 0.035
-  scene.add(sigil)
+  effects.add(sigil)
   // The seal lifts a small brass armillary from the jewel after binding.
   const orbits = new T.Group()
   const orb = new T.Mesh(new T.IcosahedronGeometry(0.107, 1), m.green)
@@ -182,12 +196,18 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
     orbits.add(ring)
   }
   const aura = haze(0, top + 2.21, dais.z + 0.43, 1.7, 1.7, 0x55ffad, 0)
-  scene.add(orbits)
+  effects.add(orbits)
   return {
     sun,
+    effects,
     env,
     dust,
     shafts,
+    blend(profile: Room['lighting'], weight: number) {
+      hazeColor.density = T.MathUtils.lerp(fog, profile.fog, weight)
+      hemisphere.color.lerpColors(skyColor, target.setHex(profile.sky), weight)
+      hemisphere.groundColor.lerpColors(groundColor, target.setHex(profile.ground), weight)
+    },
     tick(t: number, power: number, bound = false) {
       orbits.visible = bound
       orbits.position.set(0, top + 2.21 + 0.065 * Math.sin(t * 1.6), dais.z + 0.44)

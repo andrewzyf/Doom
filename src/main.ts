@@ -1,4 +1,5 @@
 import './style.css'
+import { SRGBColorSpace, TextureLoader } from 'three'
 import { View } from './render/view'
 import { hall } from './world/room'
 import { Player } from './game/player'
@@ -27,7 +28,9 @@ async function progress(n: number) {
 }
 async function start() {
   if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
-    fail('WebGL 2 is unavailable. Try an updated Safari or Chrome with hardware acceleration enabled.')
+    fail(
+      'WebGL 2 is unavailable. Try an updated Safari or Chrome with hardware acceleration enabled.',
+    )
     return
   }
   await progress(1)
@@ -40,12 +43,16 @@ async function start() {
     label = action.querySelector('span')!
   const input = new Input(el('stage'), el('stick'), el('knob'), el('run'), use, pause)
   await progress(2)
-  const view = new View(canvas)
+  const art = await new TextureLoader().loadAsync(import.meta.env.BASE_URL + 'meridian.webp')
+  art.colorSpace = SRGBColorSpace
+  art.anisotropy = 4
+  const view = new View(canvas, art)
   let mode: 'menu' | 'playing' | 'paused' = 'menu',
     previous = 0,
     quality = settings.quality
   let t = 0,
     pulse = 0,
+    muralPulse = 0,
     noticeUntil = 0,
     lastPrompt = '',
     needsRedraw = true
@@ -61,6 +68,10 @@ async function start() {
     needsRedraw = true
   }
   function enter() {
+    if (mode === 'menu') {
+      notice.textContent = 'The mural gallery lies behind you.'
+      noticeUntil = t + 5
+    }
     sound.start()
     mode = 'playing'
     play()
@@ -77,22 +88,34 @@ async function start() {
     if (!id) return
     notice.textContent = interact(id)
     noticeUntil = t + 4
+    if (id === 'mural') {
+      sound.chime()
+      muralPulse = 1
+      return
+    }
     sound.chord(story.awakened)
     pulse = 1
   }
   el('pause').onclick = pause
   el('enter').onclick = enter
-  el('return').onclick = () => {
+  function returnToGate() {
+    player.room = hall
     player.reset()
+    sound.enter(hall)
+    notice.textContent = ''
+    action.hidden = true
+    lastPrompt = ''
+    pulse = muralPulse = 0
+  }
+  el('return').onclick = () => {
+    returnToGate()
     enter()
   }
   el('exit').onclick = () => {
-    player.reset()
+    returnToGate()
     mode = 'menu'
     menu(false)
     needsRedraw = true
-    notice.textContent = ''
-    pulse = 0
   }
   el('audio').onclick = () => {
     settings.muted = !settings.muted
@@ -150,7 +173,15 @@ async function start() {
       if (mode === 'playing') {
         const fps = view.adapt(elapsed)
         if (fps !== undefined && settings.fps) el('fps').textContent = fps.toFixed(1) + ' FPS'
-        sound.step(input.step(player, dt), player.x, player.z)
+        const before = player.room
+        const distance = input.step(player, dt)
+        if (player.room.id !== before.id) {
+          sound.enter(player.room)
+          notice.textContent = player.room.id === hall.id ? 'Throne Room' : 'Mural Gallery'
+          noticeUntil = t + 2.4
+        }
+        sound.step(distance, player.x, player.z)
+        muralPulse = Math.max(0, muralPulse - dt * 0.36)
         const message = prompt(focus(player))
         if (message !== lastPrompt) {
           label.textContent = lastPrompt = message
@@ -159,7 +190,7 @@ async function start() {
         if (t > noticeUntil && notice.textContent) notice.textContent = ''
         pulse = Math.max(0, pulse - dt * 0.29)
       }
-      view.compose(player, mode === 'menu')
+      view.compose(player, mode === 'menu', t, muralPulse)
       view.light.tick(
         t,
         Math.max(pulse, story.awakened ? 0.86 : story.resonant ? 0.39 : 0),

@@ -3,12 +3,17 @@ export interface Room {
   id: string
   bounds: { left: number; right: number; front: number; back: number }
   spawn: { x: number; z: number; yaw: number }
-  connections: { at: [number, number]; destination: string | null }[]
+  connections: {
+    at: [number, number]
+    halfWidth: number
+    edge: 'front' | 'back'
+    destination: string
+  }[]
   solids: Solid[]
   ground: (x: number, z: number) => number
   lighting: { fog: number; sky: number; ground: number }
   ambience: { wind: number; drone: number }
-  objects: { id: 'dial' | 'throne'; x: number; y: number; z: number; range: number }[]
+  objects: { id: 'dial' | 'throne' | 'mural'; x: number; y: number; z: number; range: number }[]
 }
 export const dais = { z: -9.8, radius: 4.73, steps: 8, rise: 0.18, run: 0.34 }
 export const top = dais.rise * dais.steps
@@ -36,11 +41,14 @@ for (const s of sides) {
 block(0, -10.05, 1.41, 0.51)
 block(0, -9.47, 0.92, 0.41)
 block(0, -11.83, 1, 1.45)
+export const passage = { at: [0, 17.8] as [number, number], halfWidth: 3.34, end: 18.3 }
+export const landingY = -gate.steps * gate.rise
+for (const s of sides) block(7.17 * s, 17.74, 3.83, 0.39)
 export const hall: Room = {
   id: 'audience',
-  bounds: { left: -10.36, right: 10.36, front: -13.05, back: 17.35 },
+  bounds: { left: -10.36, right: 10.36, front: -13.05, back: passage.at[1] },
   spawn: { x: 0, z: 14.6, yaw: 0 },
-  connections: [{ at: [0, 17.8], destination: null }],
+  connections: [{ ...passage, edge: 'back', destination: 'gallery' }],
   lighting: { fog: 0.027, sky: 0xffefcf, ground: 0x729486 },
   ambience: { wind: 380, drone: 54 },
   objects: [

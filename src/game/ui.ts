@@ -62,9 +62,9 @@ export function interfaceHTML() {
     el('heading').textContent = page
     const c = el('content')
     if (page === 'credits')
-      c.innerHTML = `<p>An unofficial fan exploration inspired by Marvel Studios’ <em>Avengers: Doomsday</em>.</p><p>Architecture, glass, interactions and sound were created for this experience. The discoveries are fictional.</p><p>Rendered with Three.js · MIT<br>Typeset in Cinzel · SIL Open Font License</p><p>Marvel names belong to their respective owners. No affiliation or endorsement.</p>`
+      c.innerHTML = `<p>An unofficial fan exploration inspired by Marvel Studios’ <em>Avengers: Doomsday</em>.</p><p>Architecture, glass, interactions and sound were created for this experience. The gallery painting is original AI-generated artwork. The discoveries are fictional.</p><p>Rendered with Three.js · MIT<br>Typeset in Cinzel · SIL Open Font License</p><p>Marvel names belong to their respective owners. No affiliation or endorsement.</p>`
     if (page === 'controls')
-      c.innerHTML = `<h3>Touch</h3><p>Move with the left stick and drag on the right to look around. Hold the runner to sprint. Tap the diamond prompt to interact.</p><h3>Keyboard & mouse</h3><p>Move with WASD or the arrow keys. Look with the mouse or drag. Hold Shift to sprint, press E to interact, and Esc to pause.</p><h3>Exploration</h3><p>Look toward the throne or the round seal in the floor when you get close. Both will respond.</p>`
+      c.innerHTML = `<h3>Touch</h3><p>Move with the left stick and drag on the right to look around. Hold the runner to sprint. Tap the diamond prompt to interact.</p><h3>Keyboard & mouse</h3><p>Move with WASD or the arrow keys. Look with the mouse or drag. Hold Shift to sprint, press E to interact, and Esc to pause.</p><h3>Exploration</h3><p>Look toward the throne or the round seal in the floor when you get close. Turn around at the starting gate and walk down the steps to find the mural gallery. Face the painting to inspect it.</p>`
     if (page === 'settings') preferences(c)
     panel.showModal()
   }
@@ -93,7 +93,12 @@ export function play() {
   document.body.classList.remove('paused')
 }
 function preferences(c: HTMLElement) {
-  const slider = (key: 'look' | 'volume' | 'stick' | 'left', label: string, min: number, max: number) =>
+  const slider = (
+    key: 'look' | 'volume' | 'stick' | 'left',
+    label: string,
+    min: number,
+    max: number,
+  ) =>
     `<label>${label}<input type="range" data-key="${key}" value="${settings[key]}" min="${min}" max="${max}" step=".05"></label>`
   c.innerHTML = `<label>Graphics<select id="quality">${['low', 'medium', 'high'].map((q) => '<option ' + (settings.quality === q ? 'selected' : '') + ' value="' + q + '">' + q + '</option>').join('')}</select></label>
     ${slider('volume', 'Volume', 0, 1)}

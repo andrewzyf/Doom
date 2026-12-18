@@ -24,7 +24,13 @@ function sanctuary(m: Palette) {
       for (let j = 1; j < 5; j++) k.box(m.iron, s * x, (h * j) / 5, z + 0.03, w, 0.053, 0.078)
       k.box(m.iron, s * x, h * 0.49, z + 0.04, 0.053, h, 0.086)
       for (const a of sides)
-        k.line(m.iron, [x * s, h - 3, z + 0.107], [(x + (a * w) / 2) * s, h - 5, z + 0.107], 0.13, 0.11)
+        k.line(
+          m.iron,
+          [x * s, h - 3, z + 0.107],
+          [(x + (a * w) / 2) * s, h - 5, z + 0.107],
+          0.13,
+          0.11,
+        )
     }
     const zone = polygon(
       [
@@ -147,7 +153,8 @@ function walls(m: Palette) {
           k.box(m.bronze, 10.54 * s, h / 2 + 1.4, zz + a * 0.65, 0.058, h + 0.45, 0.041)
           k.line(m.gold, [10.5 * s, h + 1.58, zz + 0.68 * a], [10.5 * s, h + 2.71, zz], 0.066)
         }
-        for (let t = 0; t < 4; t++) k.box(m.iron, 10.84 * s, 1.41 + (h * t) / 4, zz, 0.29, 0.069, 1.24)
+        for (let t = 0; t < 4; t++)
+          k.box(m.iron, 10.84 * s, 1.41 + (h * t) / 4, zz, 0.29, 0.069, 1.24)
       }
       k.box(m.stone, s * 10.84, 0.531, z, 0.54, 1.45, 5.96)
       k.box(m.bronze, s * 10.76, 1.304, z, 0.63, 0.08, 5.96)
@@ -169,32 +176,34 @@ function walls(m: Palette) {
     k.line(m.iron, [s * 7, 10.6, 2], [0, 15.28, 2], 0.71, 32)
     for (let i = 0; i < 6; i++) k.box(m.bronze, s * i, 14.74 - i * 0.67, 2, 0.07, 0.082, 32)
   }
-  // Closed double portal on the entry landing.
-  k.box(m.stone, 0, 7, 18.18, 22, 16, 0.65)
+  // Recessed leaves frame the open passage. The jambs meet the gallery.
+  k.box(m.stone, 0, 11.6, 17.92, 22, 7, 0.74)
   for (const s of sides) {
-    k.box(m.iron, 1.72 * s, 3.63, 17.74, 3.41, 9.1, 0.235)
+    k.box(m.stone, 7.17 * s, 3.6, 17.92, 7.66, 9, 0.74)
+    k.box(m.iron, 5.32 * s, 3.63, 17.49, 3.41, 9.1, 0.235)
     for (let i = 0; i < 7; i++) {
-      k.box(i % 2 ? m.iron : m.bronze, s * (3.48 + i * 0.15), 5.56, 17.62, 0.13, 13, 0.27)
-      k.line(m.gold, [s * (3.48 + i * 0.15), 7.5, 17.48], [0, 11 + i * 0.15, 17.48], 0.062)
+      k.box(i % 2 ? m.iron : m.bronze, s * (3.48 + i * 0.15), 5.56, 17.38, 0.13, 13, 0.27)
+      k.line(m.gold, [s * (3.48 + i * 0.15), 7.5, 17.24], [0, 11 + i * 0.15, 17.24], 0.062)
     }
-    for (const d of [0, 0.18, 2.91, 3.16]) k.box(m.bronze, s * (d + 0.09), 3.58, 17.59, 0.08, 9.02, 0.1)
-    k.plane(m.jewel, s * 6.56, 4.9, 17.71, 1.08, 9, Math.PI)
+    for (const d of [0, 0.18, 2.91, 3.16])
+      k.box(m.bronze, s * (d + 3.69), 3.58, 17.34, 0.08, 9.02, 0.1)
+    k.plane(m.jewel, s * 8.36, 4.85, 17.5, 1.08, 9, Math.PI)
     for (let i = 0; i < 3; i++) {
       const y = 0.86 + 2.66 * i
       for (const a of sides)
         for (const t of sides)
-          k.line(m.gold, [s * 1.64 + a * 1.2, y, 17.56], [s * 1.64, y + t * 1.31, 17.56], 0.05)
+          k.line(m.gold, [s * 5.24 + a * 1.2, y, 17.31], [s * 5.24, y + t * 1.31, 17.31], 0.05)
     }
-    k.box(m.gold, s * 0.32, 1, 17.512, 0.093, 1.1, 0.163)
+    k.box(m.gold, s * 4.52, 1, 17.26, 0.093, 1.1, 0.163)
   }
   return k.finish()
 }
-export function bowls(m: Palette) {
+export function standingLamps(m: Palette, positions: number[][], level: (z: number) => number) {
   const k = new Kit()
-  for (const [z, u] of lamps)
+  for (const [z, u] of positions)
     for (const s of sides) {
       const x = u * s,
-        base = z > 10 ? -0.9 : 0
+        base = level(z)
       for (const [h, r, d, r2, mat] of [
         [0.062, 0.41, 0.124, 0.45, m.iron],
         [0.148, 0.32, 0.055, 0.37, m.gold],
@@ -224,6 +233,10 @@ export function bowls(m: Palette) {
         )
       }
     }
+  return k.finish()
+}
+function bowls(m: Palette) {
+  const k = new Kit()
   for (const s of sides) {
     const x = 3.72 * s
     k.cyl(m.iron, x, 1.63, -10.68, 0.164, 3.26, 0.242)
@@ -237,6 +250,16 @@ export function architecture(m: Palette) {
   const room = new T.Group(),
     paving = floors(m)
   const [columns, fillets] = arcade(m)
-  room.add(paving, steps(m), columns, fillets, walls(m), sanctuary(m), throne(m), bowls(m))
+  room.add(
+    paving,
+    steps(m),
+    columns,
+    fillets,
+    walls(m),
+    sanctuary(m),
+    throne(m),
+    bowls(m),
+    standingLamps(m, lamps, (z) => (z > 10 ? -0.9 : 0)),
+  )
   return { room, paving, fillets }
 }

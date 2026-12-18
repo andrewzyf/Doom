@@ -1,3 +1,4 @@
+import { galleryWash } from './galleryLight'
 import * as T from 'three'
 import type { Palette } from './materials'
 
@@ -35,6 +36,7 @@ export function economy(root: T.Object3D, palette: Palette) {
         )
       s.fragmentShader =
         'varying vec3 roomP, roomN; uniform sampler2D grain; uniform float metal,charge;\n' +
+        galleryWash +
         s.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
@@ -49,6 +51,7 @@ export function economy(root: T.Object3D, palette: Palette) {
         outgoingLight=diffuseColor.rgb*(.58+.7*patina.x+.17*patina.y)*
           (.32+vec3(.68,.6,.46)*lambert+vec3(.85,.48,.17)*pool+spec*1.6)
           + vec3(.02,.21,.12)*charge/(1.+.28*dot(p,p));
+        if(roomP.z>galleryStart) outgoingLight=galleryWash(roomP,diffuseColor.rgb,outgoingLight*1.6);
         #include <opaque_fragment>`,
         )
     }

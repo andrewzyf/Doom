@@ -1,4 +1,16 @@
-# Throne room checks
+# Palace checks
+
+## Mural gallery and two-way passage
+
+[Gallery](gallery.jpg) · [Frontal mural view](mural.jpg) · [View back through the portal](gallery-return.jpg)
+
+- All ten Node tests passed. The old rear boundary test now stops at the original spawn. New coverage crosses the opening along the centre and both sides, tests blocked jambs, lamp bases, a stair wall and the painting wall, and verifies recovery. Vertical raycasts check one walking surface per tread at the expected height. Mural targeting and progress are independent of the seal.
+- TypeScript and Vite production compilation passed. The main chunk is 592 kB minified (161 kB gzip), above Vite's advisory limit. The 1024 × 1536 WebP painting is about 407 KiB. The static server returned the updated game on both local interfaces. The preview gateway rejected an anonymous request with HTTP 401.
+- Linux WebKit loaded the production build at 1024 × 768 with a reduced pixel ratio. A simulated legacy save retained volume, seal and throne progress. Keyboard travel, pause, touch menu actions, Low/Medium/High switches, return to gate, a second round trip and replaying the oath passed.
+- A separate WebKit camera sweep captured 15 views per quality preset at 600 × 400, including both flights, the artwork before and after discovery, the glass, the reverse route, the seal and the platform. A development reload exposed two instances of the same room data, causing two blank hall captures. Switching to stable room IDs fixed this. All 45 views rendered on the repeat run.
+- Chromium at 1180 × 820 with a reduced drawing buffer and simulated touch covered simultaneous stick and camera input, cancellation, walking to the mural, tapping the prompt, collision at the painting and the far window, rotation to 820 × 1180 and back, and returning to activate the seal and throne. The test observed player coordinates through the development modules. A second touch run on the production build activated the artwork, reloaded the page, saw **Recall the stars** and replayed it. No blocking console or network errors remained.
+- The three new images are WebKit game captures at 1180 × 820 with the camera positioned for comparison and adaptation held fixed. The diagonal view corresponds to supplied image 1 in layout. The wider standing view exposes more floor and glass. The return sightline is invented.
+- These checks used Linux software rendering. Actual iPad frame rate, sustained memory and thermal behavior, Safari gesture handling and audio output on hardware still need a device pass.
 
 ## Floor stability regression
 

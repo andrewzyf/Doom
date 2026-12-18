@@ -10,7 +10,7 @@ export const defaults = {
 }
 export type Settings = typeof defaults
 export const settings = { ...defaults }
-export const story = { resonant: false, awakened: false }
+export const story = { resonant: false, awakened: false, mural: false }
 const key = 'latveria.hall.1'
 export function save() {
   try {
@@ -25,9 +25,11 @@ try {
     const v = data.settings?.[k]
     if (typeof v !== typeof defaults[k]) continue
     if (k === 'quality' && !['low', 'medium', 'high'].includes(v)) continue
-    if (typeof v === 'number' && (!Number.isFinite(v) || v < 0 || v > (k === 'volume' ? 1 : 2))) continue
+    if (typeof v === 'number' && (!Number.isFinite(v) || v < 0 || v > (k === 'volume' ? 1 : 2)))
+      continue
     Object.assign(settings, { [k]: v })
   }
+  story.mural = data.story?.mural === true
   story.resonant = data.story?.resonant === true
   story.awakened = story.resonant && data.story?.awakened === true
 } catch {

@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { architecture } from '../world/hall'
-import { hall } from '../world/room'
-import { settings, type Quality } from '../game/save'
+import { buildGallery } from '../world/gallery'
+import { gallery } from '../world/galleryRoom'
+import { gate, hall, landingY, passage } from '../world/room'
+import { settings, story, type Quality } from '../game/save'
 import { economy } from './economy'
 import { palette } from './materials'
 import { illuminate } from './lighting'
@@ -19,7 +21,16 @@ export class View {
   target = new T.WebGLRenderTarget(4, 4, { samples: 4 })
   mats = palette()
   model = architecture(this.mats)
-  private economy = economy(this.model.room, this.mats)
+  gallery: ReturnType<typeof buildGallery>
+  private economy: ReturnType<typeof economy>
+  private frustum = new T.Frustum()
+  private clip = new T.Matrix4()
+  private opening = new T.Box3(
+    new T.Vector3(-passage.halfWidth, landingY, passage.at[1] - 0.65),
+    new T.Vector3(passage.halfWidth, 8.1, passage.end + 0.05),
+  )
+  private pavingBounds = new T.Box3(new T.Vector3(-11, 0, -14), new T.Vector3(11, 0.09, gate.z))
+  private reflectivity = 0
   light = illuminate(this.scene, hall, this.mats)
   renderer: T.WebGLRenderer
   width = 0
@@ -30,7 +41,11 @@ export class View {
   private previous = new T.Matrix4()
   private dirty = true
   private reflectedEnergy = -1
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, art: T.Texture) {
+    this.gallery = buildGallery(this.mats, art)
+    const architecture = new T.Group()
+    architecture.add(this.model.room, this.gallery.room)
+    this.economy = economy(architecture, this.mats)
     this.renderer = new T.WebGLRenderer({
       canvas,
       powerPreference: 'high-performance',
@@ -39,7 +54,7 @@ export class View {
     })
     this.renderer.toneMapping = T.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 0.98
-    this.scene.add(this.model.room)
+    this.scene.add(architecture)
     this.renderer.shadowMap.type = T.PCFShadowMap
     this.renderer.shadowMap.autoUpdate = false
     this.configure(settings.quality)
@@ -56,8 +71,8 @@ export class View {
     this.renderer.shadowMap.needsUpdate = true
     this.light.dust.geometry.setDrawRange(0, q === 'high' ? 1350 : q === 'low' ? 185 : 680)
     this.model.fillets.visible = q !== 'low'
-    this.light.shafts.visible = q !== 'low'
-    this.mats.reflect.value = q === 'high' ? 1 : q === 'low' ? 0 : 0.8
+    this.gallery.shafts.visible = this.light.shafts.visible = q !== 'low'
+    this.reflectivity = q === 'high' ? 1 : q === 'low' ? 0 : 0.8
     this.mats.mirror.value = this.target.texture
     this.scale = 1
     this.frames = this.elapsed = 0
@@ -89,7 +104,7 @@ export class View {
     this.elapsed = this.frames = 0
     return fps
   }
-  compose(player: Player, menu: boolean) {
+  compose(player: Player, menu: boolean, time = 0, pulse = 0) {
     const c = this.camera,
       w = this.width,
       h = this.height
@@ -108,6 +123,28 @@ export class View {
     }
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
+    const inHall = player.room.id === hall.id
+    this.light.blend(
+      gallery.lighting,
+      T.MathUtils.smoothstep(player.z, passage.at[1] - 1.5, passage.end + 2.5),
+    )
+    // Both rooms stay resident. If the only opening is outside the view,
+    // reject the neighbouring batches before the renderer traverses them.
+    this.frustum.setFromProjectionMatrix(
+      this.clip.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse),
+    )
+    const linked = this.frustum.intersectsBox(this.opening)
+    this.gallery.room.visible = !inHall || linked
+    const showHall = inHall || linked
+    if (showHall && !this.model.room.visible) this.renderer.shadowMap.needsUpdate = true
+    this.model.room.visible = showHall
+    this.light.effects.visible = showHall
+    if (this.gallery.room.visible) this.gallery.update(time, story.mural, pulse)
+    // The hall mirror is not refreshed below the threshold. Never reuse
+    // its last projection on a distant surface viewed from the gallery.
+    const seesFloor = inHall && this.frustum.intersectsBox(this.pavingBounds)
+    this.mats.reflect.value = seesFloor ? this.reflectivity : 0
+    if (!seesFloor) this.dirty = true
   }
   draw() {
     const { camera, renderer, scene, mirrorCamera: cam } = this

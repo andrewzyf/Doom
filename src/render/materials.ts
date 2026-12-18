@@ -1,3 +1,4 @@
+import { galleryWash } from './galleryLight'
 import * as T from 'three'
 import { canvas, glass, random } from './glass'
 function stoneMap() {
@@ -74,6 +75,7 @@ export function palette() {
         uniform sampler2D uGrain,uMirror;
         uniform mat4 uVP;
         uniform float uReflection, uEnergy;
+        ${galleryWash}
       ` +
         s.fragmentShader
           .replace(
@@ -105,6 +107,9 @@ export function palette() {
           .replace(
             '#include <opaque_fragment>',
             `
+        if(p.z>galleryStart) {
+          outgoingLight=galleryWash(p,diffuseColor.rgb,outgoingLight);
+        } else {
         vec3 ap=vec3(abs(p.x),p.y,p.z);
         vec2 col=vec2(ap.x-6.8,mod(p.z+10.6,6.)-3.);
         float nearFloor=smoothstep(-.03,.75,p.y);
@@ -138,6 +143,7 @@ export function palette() {
         `
             : ''
         }
+        }
         #include <opaque_fragment>`,
           )
     }
@@ -165,6 +171,7 @@ export function palette() {
   })
   const solid = (color: number) => new T.MeshBasicMaterial({ color, toneMapped: false })
   return {
+    limestone: surface(0x92806a, 0.55, 0.09),
     stone: surface(0x424744, 0.69, 0.12),
     black: surface(0x182625, 0.42, 0.28),
     iron: surface(0x293530, 0.32, 0.72),

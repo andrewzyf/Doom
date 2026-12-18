@@ -6,7 +6,18 @@ export class Sound {
   private noise?: AudioBuffer
   private hum?: GainNode
   private walked = 0
+  private wind?: BiquadFilterNode
+  private tones = new Map<OscillatorNode, number>()
   constructor(private room: Room) {}
+  enter(room: Room) {
+    if (this.room.id === room.id) return
+    this.room = room
+    if (!this.ctx) return
+    const t = this.ctx.currentTime
+    this.wind?.frequency.setTargetAtTime(room.ambience.wind, t, 0.6)
+    for (const [tone, multiple] of this.tones)
+      tone.frequency.setTargetAtTime(room.ambience.drone * multiple, t, 0.6)
+  }
   start() {
     if (!window.AudioContext) return
     if (!this.ctx) {
@@ -16,7 +27,8 @@ export class Sound {
       const impulse = c.createBuffer(2, c.sampleRate * 2.35, c.sampleRate)
       for (let i = 0; i < 2; i++) {
         const a = impulse.getChannelData(i)
-        for (let j = 0; j < a.length; j++) a[j] = (Math.random() - 0.5) * Math.pow(1 - j / a.length, 3)
+        for (let j = 0; j < a.length; j++)
+          a[j] = (Math.random() - 0.5) * Math.pow(1 - j / a.length, 3)
       }
       const echo = c.createConvolver()
       echo.buffer = impulse
@@ -31,7 +43,7 @@ export class Sound {
       const wind = c.createBufferSource()
       wind.buffer = this.noise
       wind.loop = true
-      const f = c.createBiquadFilter()
+      const f = (this.wind = c.createBiquadFilter())
       f.type = 'bandpass'
       f.frequency.value = this.room.ambience.wind
       f.Q.value = 0.8
@@ -47,6 +59,7 @@ export class Sound {
       for (const n of [1, 1.009, 1.5, 2.005]) {
         const o = c.createOscillator()
         o.frequency.value = this.room.ambience.drone * n
+        this.tones.set(o, n)
         o.connect(this.hum)
         o.start()
       }
@@ -56,7 +69,11 @@ export class Sound {
   }
   volume() {
     if (this.ctx && this.master)
-      this.master.gain.setTargetAtTime(settings.muted ? 0 : settings.volume, this.ctx.currentTime, 0.018)
+      this.master.gain.setTargetAtTime(
+        settings.muted ? 0 : settings.volume,
+        this.ctx.currentTime,
+        0.018,
+      )
   }
   suspend() {
     void this.ctx?.suspend().catch(() => {})
@@ -96,6 +113,12 @@ export class Sound {
     this.strike(580, 0.58, 0.17, t, true)
     this.strike(95 + Math.random() * 12, 0.16, 0.24, t)
     this.strike(1400, 0.12, 0.13, t + 0.068, true)
+  }
+  chime() {
+    const t = this.ctx?.currentTime
+    if (t === undefined) return
+    for (const [i, n] of [324, 486, 648, 729, 972].entries())
+      this.strike(n, 0.058, 2.6, t + i * 0.33)
   }
   chord(complete: boolean) {
     const t = this.ctx?.currentTime

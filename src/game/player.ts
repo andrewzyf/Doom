@@ -1,3 +1,4 @@
+import { roomAt } from '../world/palace'
 import type { Room } from '../world/room'
 export const tuning = {
   speed: 3.15,
@@ -35,23 +36,18 @@ export class Player {
   stop() {
     this.vx = this.vz = this.vy = 0
   }
-  private canStand(x: number, z: number) {
-    const b = this.room.bounds,
-      r = tuning.radius
-    if (
-      x < b.left + r ||
-      x > b.right - r ||
-      z < b.front + r ||
-      z > b.back - r ||
-      this.room.ground(x, z) > this.y + tuning.step
-    )
-      return false
-    for (const box of this.room.solids) {
+  private tryMove(x: number, z: number) {
+    const r = tuning.radius
+    const room = roomAt(this.room, x, z, r)
+    if (!room || room.ground(x, z) > this.y + tuning.step) return
+    for (const box of room.solids) {
       const dx = Math.max(Math.abs(x - box.x) - box.halfX, 0)
       const dz = Math.max(Math.abs(z - box.z) - box.halfZ, 0)
-      if (dx * dx + dz * dz < r * r) return false
+      if (dx * dx + dz * dz < r * r) return
     }
-    return true
+    this.room = room
+    this.x = x
+    this.z = z
   }
   move(dt: number, right: number, forward: number, run: boolean) {
     const b = this.room.bounds
@@ -76,8 +72,8 @@ export class Player {
       dt -= h
       this.vx += ((cos * right - sin * forward) * v - this.vx) * blend
       this.vz += ((-sin * right - cos * forward) * v - this.vz) * blend
-      if (this.canStand(this.x + this.vx * h, this.z)) this.x += this.vx * h
-      if (this.canStand(this.x, this.z + this.vz * h)) this.z += this.vz * h
+      this.tryMove(this.x + this.vx * h, this.z)
+      this.tryMove(this.x, this.z + this.vz * h)
       const floor = this.room.ground(this.x, this.z)
       this.vy -= tuning.gravity * h
       this.y += this.vy * h

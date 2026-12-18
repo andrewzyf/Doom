@@ -16,7 +16,11 @@ test('a full sprint from the vestibule climbs every tread and stops at the thron
   assert.equal(p.y, top)
   assert.ok(p.z > -9 && p.z < -8.5)
   assert.equal(focus(p), 'throne')
-  for (let i = 0; i < 160; i++) p.move(0.06, 0, -1, true)
+  // Return to the original landing. Continuing backwards now crosses
+  // the open passage, covered by the two-room traversal tests.
+  for (let i = 0; i < 160 && p.z < hall.spawn.z; i++) p.move(0.06, 0, -1, true)
+  assert.equal(p.room, hall)
+  assert.ok(p.z >= hall.spawn.z)
   assert.ok(p.z <= hall.bounds.back - tuning.radius)
   assert.equal(p.y, -gate.steps * gate.rise)
 })
