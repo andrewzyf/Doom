@@ -4,7 +4,8 @@ import { dais, gate, sides } from './room'
 
 export function floors(m: Palette) {
   const k = new Kit()
-  k.box(m.black, 0, -0.13, -1.8, 22, 0.18, 24)
+  const back = -13.8
+  k.box(m.black, 0, -0.13, (back + gate.z) / 2, 22, 0.18, gate.z - back)
   for (let i = -6; i < 6; i++)
     for (let j = -7; j < 5; j++)
       k.box((i + j) % 2 === 0 ? m.floor : m.inset, i * 2 + 1, -0.05, j * 2 + 1, 1.989, 0.1, 1.989)
@@ -29,13 +30,30 @@ export function floors(m: Palette) {
       128,
     )
   }
-  const xy = (a: number, r: number) => [Math.sin(a) * r, 0.019, Math.cos(a) * r]
+  // Rotate horizontal inlays only about Y. A general 3D line can roll a
+  // corner through a ring or a crossing strip as its bearing changes.
+  function strip(
+    mat: typeof m.gold,
+    y: number,
+    width: number,
+    a: number,
+    r: number,
+    b: number,
+    s: number,
+  ) {
+    const x = Math.sin(a) * r,
+      z = Math.cos(a) * r
+    const dx = Math.sin(b) * s - x,
+      dz = Math.cos(b) * s - z
+    k.box(mat, x + dx / 2, y - 0.005, z + dz / 2, width, 0.01, Math.hypot(dx, dz), Math.atan2(dx, dz))
+  }
   for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8
+    // One chord per vertex. The reverse chord used to retrace it exactly.
+    strip(m.bronze, 0.019, 0.04, a, 3.6, a + Math.PI / 4, 3.6)
     for (const s of sides) {
-      k.line(m.gold, xy(a, i % 2 ? 2.66 : 3.51), xy(a + (s * Math.PI) / 4, 0.81), 0.023, 0.021)
-      k.line(m.bronze, xy(a, 3.6), xy(a + (s * Math.PI) / 4, 3.6), 0.04, 0.021)
-      k.line(m.bronze, xy(a, 3.9), xy(a + (s * Math.PI) / 16, 3.62), 0.03, 0.021)
+      strip(m.gold, 0.026, 0.023, a, i % 2 ? 2.66 : 3.51, a + (s * Math.PI) / 4, 0.81)
+      strip(m.bronze, 0.019, 0.03, a, 3.9, a + (s * Math.PI) / 16, 3.62)
     }
     k.box(m.gold, 3.76 * Math.sin(a), 0.02, 3.76 * Math.cos(a), 0.13, 0.009, 0.13, a + rad * 45)
     for (let j = 0; j < 8; j++) {
@@ -57,7 +75,7 @@ export function floors(m: Palette) {
   k.cyl(m.green, 0, 0.077, 0, 0.11, 0.016, 0.15, 8)
   return k.finish()
 }
-export function steps(m: Palette) {
+export function steps(m: Pick<Palette, 'black' | 'stone' | 'bronze' | 'gold'>) {
   const k = new Kit()
   const oct = (material: typeof m.gold, r: number, y: number, h: number) => {
     const rr = r / Math.cos(Math.PI / 8)
@@ -66,23 +84,31 @@ export function steps(m: Palette) {
   for (let i = 0; i < dais.steps; i++) {
     const r = dais.radius - i * dais.run,
       y = (i + 1) * dais.rise
-    oct(m.black, r, y - 0.09, 0.18)
-    oct(m.stone, r + 0.012, y - 0.032, 0.064)
+    // Stack the riser beneath the cap. Only stone reaches the walking plane.
+    const cap = 0.064
+    const riser = dais.rise - cap
+    oct(m.black, r, y - cap - riser / 2, riser)
+    oct(m.stone, r + 0.012, y - cap / 2, cap)
     oct(m.bronze, r + 0.021, y - 0.056, 0.027)
     k.box(m.gold, 0, y - 0.054, dais.z + r + 0.026, r * 0.8, 0.028, 0.016)
     for (const s of sides) {
       k.box(m.bronze, s * r * 0.37, y + 0.002, dais.z + r - 0.155, 0.032, 0.007, 0.35, -s * 0.345)
     }
   }
+  const edge = 0.045
   for (let j = 0; j < gate.steps; j++) {
     const y = -gate.rise * j,
       z = gate.z + j * gate.run
-    k.box(m.stone, 0, y - 0.095, z - 0.018, 9.3, 0.19, 0.05)
-    k.box(m.gold, 0, y - 0.025, z + 0.012, 9.3, 0.03, 0.025)
-    k.box(m.black, 0, y - gate.rise - 0.05, z + gate.run / 2, 9.3, 0.1, gate.run)
+    k.box(m.stone, 0, y - gate.rise / 2, z + edge / 2, 9.3, gate.rise, edge)
+    k.box(m.gold, 0, y - 0.025, z + edge + 0.005, 9.3, 0.03, 0.025)
+    if (j < gate.steps - 1) {
+      k.box(m.black, 0, y - gate.rise - 0.05, z + (gate.run + edge) / 2, 9.3, 0.1, gate.run - edge)
+    }
   }
+  // The landing itself forms the bottom tread.
   const base = -gate.rise * gate.steps
-  k.box(m.black, 0, base - 0.08, 15, 22, 0.16, 6.6)
+  const start = gate.z + (gate.steps - 1) * gate.run + edge
+  k.box(m.black, 0, base - 0.08, (start + 18.3) / 2, 22, 0.16, 18.3 - start)
   for (let i = -3; i <= 3; i++)
     for (let j = -1; j <= 1; j++) {
       const x = i * 3.5,

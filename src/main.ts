@@ -165,7 +165,7 @@ async function start() {
         Math.max(pulse, story.awakened ? 0.86 : story.resonant ? 0.39 : 0),
         story.awakened,
       )
-      view.draw(t)
+      view.draw()
       needsRedraw = false
     }
     requestAnimationFrame(frame)
@@ -173,7 +173,7 @@ async function start() {
   view.compose(player, true)
   view.light.tick(0, 0)
   await progress(3)
-  view.draw(0)
+  view.draw()
   await document.fonts.ready
   await progress(4)
   if (!failed) {

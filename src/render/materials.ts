@@ -33,6 +33,9 @@ function stoneMap() {
   const tex = new T.DataTexture(bytes, n, n)
   tex.wrapS = tex.wrapT = T.RepeatWrapping
   tex.generateMipmaps = true
+  // DataTexture defaults to nearest magnification, which makes close-up
+  // roughness and reflection distortion jump at texel boundaries.
+  tex.magFilter = T.LinearFilter
   tex.minFilter = T.LinearMipmapLinearFilter
   tex.needsUpdate = true
   return tex

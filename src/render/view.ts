@@ -13,9 +13,10 @@ const presets = {
 }
 export class View {
   scene = new T.Scene()
-  camera = new T.PerspectiveCamera(62, 1, 0.048, 70)
+  // Reserve more depth precision for shallow-angle inlays across the hall.
+  camera = new T.PerspectiveCamera(62, 1, 0.1, 70)
   mirrorCamera = new T.PerspectiveCamera()
-  target = new T.WebGLRenderTarget(4, 4)
+  target = new T.WebGLRenderTarget(4, 4, { samples: 4 })
   mats = palette()
   model = architecture(this.mats)
   private economy = economy(this.model.room, this.mats)
@@ -28,7 +29,7 @@ export class View {
   frames = 0
   private previous = new T.Matrix4()
   private dirty = true
-  private lastReflection = -1
+  private reflectedEnergy = -1
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new T.WebGLRenderer({
       canvas,
@@ -108,17 +109,15 @@ export class View {
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
   }
-  draw(t: number) {
+  draw() {
     const { camera, renderer, scene, mirrorCamera: cam } = this
     const moved = !this.previous.equals(camera.matrixWorld)
-    if (
-      this.mats.reflect.value > 0 &&
-      (this.dirty ||
-        (moved && t - this.lastReflection >= (settings.quality === 'medium' ? 0.048 : 0)) ||
-        t - this.lastReflection > 1)
-    ) {
+    // Reprojecting the previous view during a turn stretched the edge texels
+    // across the floor. Cache only while both camera and seal are still.
+    const energy = this.mats.energy.value
+    if (this.mats.reflect.value > 0 && (this.dirty || moved || energy !== this.reflectedEnergy)) {
       this.dirty = false
-      this.lastReflection = t
+      this.reflectedEnergy = energy
       this.previous.copy(camera.matrixWorld)
       cam.copy(camera)
       cam.position.y *= -1
