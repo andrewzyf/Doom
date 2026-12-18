@@ -30,6 +30,9 @@ export function focus(p: Player) {
   return null
 }
 export function prompt(id: ReturnType<typeof focus>) {
+  if (id === 'atlas') return story.atlas ? 'Close the star atlas' : 'Unfold the star atlas'
+  if (id === 'core') return story.core ? 'Suspend the core' : 'Ignite the core'
+  if (id === 'solar') return story.solar ? 'Still the orrery' : 'Turn the orrery'
   if (id === 'mural') return story.mural ? 'Recall the stars' : 'Trace the gilded arc'
   if (id === 'dial') return story.resonant ? 'Sound the seal' : 'Awaken the seal'
   if (id === 'throne')
@@ -38,6 +41,21 @@ export function prompt(id: ReturnType<typeof focus>) {
 }
 export function interact(id: ReturnType<typeof focus>) {
   if (!id) return ''
+  if (id === 'atlas' || id === 'core' || id === 'solar') {
+    story[id] = !story[id]
+    save()
+    if (id === 'atlas')
+      return story.atlas
+        ? 'A path of stars leads from the court to the laboratory.'
+        : 'The chart folds into the vellum.'
+    if (id === 'core')
+      return story.core ? 'The core sends a pulse to the Sun Court.' : 'The coils fall silent.'
+    return story.solar
+      ? story.core
+        ? 'The pulse catches. A second orbit appears.'
+        : 'A single orbit. The laboratory is silent.'
+      : 'The planets come to rest.'
+  }
   if (id === 'mural') {
     story.mural = true
     save()

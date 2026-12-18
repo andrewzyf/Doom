@@ -171,6 +171,10 @@ export function palette() {
   })
   const solid = (color: number) => new T.MeshBasicMaterial({ color, toneMapped: false })
   return {
+    oak: surface(0x60341f, 0.47, 0.09),
+    wine: surface(0x772532, 0.75, 0.08),
+    linen: surface(0xd8c197, 0.87, 0.02),
+    steel: surface(0xa3b7bc, 0.25, 0.78),
     limestone: surface(0x92806a, 0.55, 0.09),
     stone: surface(0x424744, 0.69, 0.12),
     black: surface(0x182625, 0.42, 0.28),

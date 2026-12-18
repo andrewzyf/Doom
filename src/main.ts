@@ -34,10 +34,18 @@ async function start() {
     return
   }
   await progress(1)
-  interfaceHTML()
-  menu(false)
   const player = new Player(hall)
   const sound = new Sound(hall)
+  interfaceHTML(
+    () => player.room,
+    (room) => {
+      resetLocation(room)
+      enter()
+      notice.textContent = room.name
+      noticeUntil = t + 2.4
+    },
+  )
+  menu(false)
   const notice = el('notice'),
     action = el('action'),
     label = action.querySelector('span')!
@@ -88,6 +96,10 @@ async function start() {
     if (!id) return
     notice.textContent = interact(id)
     noticeUntil = t + 4
+    if (id === 'core' || id === 'atlas' || id === 'solar') {
+      sound.chime()
+      return
+    }
     if (id === 'mural') {
       sound.chime()
       muralPulse = 1
@@ -98,21 +110,21 @@ async function start() {
   }
   el('pause').onclick = pause
   el('enter').onclick = enter
-  function returnToGate() {
-    player.room = hall
+  function resetLocation(room = hall) {
+    player.room = room
     player.reset()
-    sound.enter(hall)
+    sound.enter(room)
     notice.textContent = ''
     action.hidden = true
     lastPrompt = ''
     pulse = muralPulse = 0
   }
   el('return').onclick = () => {
-    returnToGate()
+    resetLocation()
     enter()
   }
   el('exit').onclick = () => {
-    returnToGate()
+    resetLocation()
     mode = 'menu'
     menu(false)
     needsRedraw = true
@@ -177,7 +189,7 @@ async function start() {
         const distance = input.step(player, dt)
         if (player.room.id !== before.id) {
           sound.enter(player.room)
-          notice.textContent = player.room.id === hall.id ? 'Throne Room' : 'Mural Gallery'
+          notice.textContent = player.room.name
           noticeUntil = t + 2.4
         }
         sound.step(distance, player.x, player.z)

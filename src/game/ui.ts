@@ -1,6 +1,9 @@
+import { rooms } from '../world/palace'
+import type { Room } from '../world/room'
 import { defaults, save, settings, type Quality } from './save'
 
 const icons = {
+  travel: '<circle cx="12" cy="12" r="9"/><path d="m16 6-2 8-6 4 2-8Z M10 10l4 4"/>',
   settings:
     '<circle cx="12" cy="12" r="3.5"/><path d="m9 4 .8-2h4.4l.8 2 2 .95 2.2-.68 2.1 3.7-1.6 1.7v4.7l1.6 1.7-2.1 3.7-2.2-.7-2 .94-.8 2H9.8L9 20l-2-.94-2.2.7-2.1-3.7 1.6-1.7v-4.7l-1.6-1.7 2.1-3.7L7 5Z"/>',
   controls:
@@ -31,9 +34,9 @@ const option = (id: keyof typeof icons, label: string = id) =>
   '<button class="option" id="' + id + '">' + icon(id) + '<span>' + label + '</span></button>'
 const frame = (text: string) => '<span class="frame"><i></i>' + text + '<i></i></span>'
 export const el = (id: string) => document.getElementById(id)!
-type Panel = 'controls' | 'settings' | 'credits'
+type Panel = 'travel' | 'controls' | 'settings' | 'credits'
 
-export function interfaceHTML() {
+export function interfaceHTML(current: () => Room, travel: (r: Room) => void) {
   el('ui').innerHTML = `
   <div class="shade"></div>
   <main id="menu">
@@ -42,7 +45,7 @@ export function interfaceHTML() {
     <div class="orn"><i></i></div>
     <h2 id="pauseTitle" hidden>Paused</h2>
     <button class="primary" id="enter">${frame('Enter Palace')}</button>
-    <nav>${option('settings')}${option('controls')}${option('credits')}${option('return', 'Return to gate')}${option('exit', 'Main menu')}</nav>
+    <nav>${option('travel')}${option('settings')}${option('controls')}${option('credits')}${option('return', 'Return to gate')}${option('exit', 'Main menu')}</nav>
   </main>
   <button class="circle" id="audio" aria-label="Mute">${icon('sound')}</button>
   <section id="hud" hidden>
@@ -61,14 +64,44 @@ export function interfaceHTML() {
   const show = (page: Panel) => {
     el('heading').textContent = page
     const c = el('content')
+    panel.classList.toggle('directory', page === 'travel')
+    if (page === 'travel') {
+      const here = current()
+      el('heading').textContent = 'Palace travel'
+      const links = here.connections.map((e) => rooms.get(e.destination)!.name)
+      c.innerHTML = `<p>From <strong>${here.name}</strong> walk to ${links.join(' · ')}.<br>Or choose a destination to travel instantly.</p>`
+      for (const [title, ids] of [
+        ['Ceremonial route', ['audience', 'gallery', 'passage', 'stair']],
+        ['Upper wing', ['east', 'library', 'suite', 'terrace']],
+        ['Lower wing', ['armoury', 'lab', 'entrance', 'court']],
+      ] as const) {
+        const h = document.createElement('h3')
+        h.textContent = title
+        const row = document.createElement('div')
+        for (const id of ids) {
+          const place = rooms.get(id)!
+          const button = document.createElement('button')
+          button.textContent = place.name
+          button.dataset.room = id
+          if (place === here) button.setAttribute('aria-current', 'location')
+          button.onclick = () => {
+            panel.close()
+            travel(place)
+          }
+          row.append(button)
+        }
+        c.append(h, row)
+      }
+    }
     if (page === 'credits')
       c.innerHTML = `<p>An unofficial fan exploration inspired by Marvel Studios’ <em>Avengers: Doomsday</em>.</p><p>Architecture, glass, interactions and sound were created for this experience. The gallery painting is original AI-generated artwork. The discoveries are fictional.</p><p>Rendered with Three.js · MIT<br>Typeset in Cinzel · SIL Open Font License</p><p>Marvel names belong to their respective owners. No affiliation or endorsement.</p>`
     if (page === 'controls')
-      c.innerHTML = `<h3>Touch</h3><p>Move with the left stick and drag on the right to look around. Hold the runner to sprint. Tap the diamond prompt to interact.</p><h3>Keyboard & mouse</h3><p>Move with WASD or the arrow keys. Look with the mouse or drag. Hold Shift to sprint, press E to interact, and Esc to pause.</p><h3>Exploration</h3><p>Look toward the throne or the round seal in the floor when you get close. Turn around at the starting gate and walk down the steps to find the mural gallery. Face the painting to inspect it.</p>`
+      c.innerHTML = `<h3>Touch</h3><p>Move with the left stick and drag on the right to look around. Hold the runner to sprint. Tap the diamond prompt to interact.</p><h3>Keyboard & mouse</h3><p>Move with WASD or the arrow keys. Look with the mouse or drag. Hold Shift to sprint, press E to interact, and Esc to pause.</p><h3>Exploration</h3><p>Look toward the throne or the round seal in the floor when you get close. Turn around at the starting gate and walk down the steps to find the mural gallery. Face the painting to inspect it. Continue up the steps and turn left beneath the chandelier. Cross the grand landing for the royal wing or descend toward the gate and court. Travel is available from the main menu and pause screen.</p>`
     if (page === 'settings') preferences(c)
     panel.showModal()
   }
-  for (const id of ['settings', 'credits', 'controls'] as const) el(id).onclick = () => show(id)
+  for (const id of ['travel', 'settings', 'credits', 'controls'] as const)
+    el(id).onclick = () => show(id)
   refresh()
 }
 export function refresh() {
