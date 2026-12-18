@@ -21,6 +21,7 @@ for (const side of sides) {
 }
 export const gallery: Room = {
   id: 'gallery',
+  name: 'Mural Gallery',
   bounds: { left: -5.6, right: 5.6, front: passage.at[1], back: windowZ - 0.6 },
   spawn: { x: 0, z: 21.6, yaw: Math.PI },
   connections: [{ ...passage, edge: 'front', destination: 'audience' }],

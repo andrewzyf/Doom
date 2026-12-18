@@ -595,3 +595,49 @@ progress::-webkit-progress-value {
     opacity: 1;
   }
 }
+dialog.directory {
+  width: min(94vw, 688px);
+  padding: clamp(21px, 3.4vh, 36px) clamp(20px, 3vw, 40px);
+}
+.directory h2 {
+  margin: 0 0 0.45em;
+  font-size: clamp(20px, 3.4vh, 30px);
+}
+.directory h3 {
+  font-size: 13px;
+  margin: 1.25em 0 0.62em;
+}
+.directory #content > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.directory #content button {
+  font-size: 14px;
+  line-height: 1.22;
+  padding: 7px;
+  min-height: 54px;
+  border: 1px solid #bf9a564d;
+  background: #19343099;
+}
+.directory #content button[aria-current] {
+  color: #fff0c4;
+  border-color: var(--gold);
+  background: #9474454a;
+}
+@media (max-width: 600px) {
+  .directory #content > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .directory #content button {
+    min-height: 46px;
+  }
+}
+@media (max-height: 410px) {
+  #menu {
+    --size: min(9vw, 11vh);
+  }
+  .orn {
+    margin: 4px 0 10px;
+  }
+}

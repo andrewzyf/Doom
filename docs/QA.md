@@ -1,5 +1,18 @@
 # Palace checks
 
+## Connected palace expansion
+
+[Title](title.jpg) · [Travel](travel.jpg) · [Grand Staircase](stair.jpg) · [Court](court.jpg) · [Terrace](terrace.jpg) · [Library](library.jpg) · [Chamber](suite.jpg) · [Armoury](armoury.jpg) · [Active laboratory](lab.jpg)
+
+- **Build and geometry.** Fresh npm install from the lockfile, TypeScript, Vite and all 17 tests passed. The main bundle is 623 kB minified, 173 kB gzip. Vite reports a size advisory above 500 kB. The tests walk all 13 joins both ways, check the 12 destinations, hit-test wing doors at two heights and three offsets, verify the 24 risers and exercise obstacles and progress. The player now recovers relative to local ground. The old absolute cutoff would have reset a descent below −2 m.
+- **WebKit.** Linux WebKit 26.5 walked the production build with scripted keyboard events at 1024 × 768, reduced pixel ratio and a controlled animation clock. It activated the seal and throne, crossed from the gallery to the lower court, checked the orrery before and after powering the lab, crossed the armoury and apartment doors, reached the terrace, then climbed from Gate Hall back to the gallery. The script used Travel between these segments. No blocking errors appeared. The current 1180 × 820 captures above are direct production screenshots with touch UI and an unscaled viewport.
+- **Chromium.** A touch-enabled 1180 × 820 landscape viewport with a 0.25 device scale exercised simultaneous stick and look through the open gate, pointer cancellation, pause, resume, Travel, return to gate, all three quality presets, rotating to 820 × 1180 and back, activating the laboratory and opening the library atlas. The saved state retained both switches. No page, console or asset response errors remained. A browser shader compile error during development was corrected before these runs.
+- **Visual review.** A separate WebKit camera pass sampled ten compositions on each preset, including the old floor, throne, mural, new passage, steps, landings, court, cloister, library and laboratory. New stair trim uses the riser face. The passage slab meets the gallery floor without a second top. No repeat of the reported floor flashing was apparent here. Static samples and automated walks cannot exclude a driver-specific problem.
+- **Cost.** WebKit camera probes at 450 × 300 on Medium counted about 68 draw calls for the stair, 116 for the court and 130 down the long cloister. The court view formerly submitted the distant library and chamber too. Tighter doorway angles and a separate distance check on book spines reduce remote work. All rooms are still resident.
+- **Limits.** The software-rendered 1366 × 768 desktop run used a reduced device scale and adaptive resolution. The game's counter sampled 7.0 FPS on Medium and 15.3 on Low at the stair, with drawing buffers down to 310 × 174 and 390 × 219 respectively at inspection. This environment fell short of 30 FPS. No physical iPad was available. Real device FPS, heat, memory pressure, Safari gesture handling, audio output and sustained play remain open.
+- **Hosting.** The preview served the production HTML and bundle byte-for-byte. The external gateway returned 401 without credentials. The source branch disables Vercel Git deployments for that branch only.
+
+
 ## Mural gallery and two-way passage
 
 [Gallery](gallery.jpg) · [Frontal mural view](mural.jpg) · [View back through the portal](gallery-return.jpg)

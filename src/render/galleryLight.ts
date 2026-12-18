@@ -1,3 +1,4 @@
+import { wingWash } from './wingLight'
 import * as T from 'three'
 import { base, center, stems, windowZ } from '../world/galleryRoom'
 import { passage, sides } from '../world/room'
@@ -7,8 +8,10 @@ import type { Palette } from './materials'
 // Static window spill, lamp pools and contact shading in world space.
 // The Low path shares this approximation without extra real-time lights.
 export const galleryWash = `
+${wingWash}
 const float galleryStart = ${passage.at[1].toFixed(3)};
 vec3 galleryWash(vec3 p, vec3 albedo, vec3 incoming) {
+  if(p.z>39.55 || (p.x>6.22 && p.z>29.7)) return wingWash(p,albedo,incoming);
   vec3 q = vec3(abs(p.x),p.y-(${base.toFixed(3)}),p.z-${center.toFixed(3)});
   float edge = max(0., 5.94-q.x);
   vec3 toLamp = vec3(q.x-4.81,q.y-2.14,abs(q.z)-3.84);

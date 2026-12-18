@@ -13,10 +13,33 @@ function enclosure(m: Palette) {
   k.box(m.black, 0, 12.4, 28.5, 13, 0.55, 22)
   k.box(m.black, 0, 5.6, windowZ + 0.28, 13, 14.6, 0.55)
   for (const s of sides) {
-    k.box(m.black, s * 6.38, 5.3, 28.5, 0.68, 15, 22)
+    // Open one bay at the pendant landing into the high passage.
+    if (s < 0) k.box(m.black, s * 6.38, 5.3, 28.5, 0.68, 15, 22)
+    else {
+      for (const [a, b] of [
+        [17.5, 33.78],
+        [36.12, 39.5],
+      ])
+        k.box(m.black, 6.38, 5.3, (a + b) / 2, 0.68, 15, b - a)
+      k.box(m.black, 6.38, 8.22, 34.95, 0.68, 9.16, 2.34)
+      for (const d of sides) k.box(m.gold, 5.62, 1.46, 34.95 + d * 1.22, 0.13, 4.36, 0.1)
+      k.box(m.gold, 5.62, 3.64, 34.95, 0.13, 0.1, 2.54)
+      k.plane(m.jewel, 5.84, 6.05, 34.95, 1.72, 4.1, -Math.PI / 2)
+    }
     for (let j = 0; j < 7; j++) {
-      for (let i = 0; i < 5; i++)
-        k.box(m.limestone, s * 6.11, base + 1.45 + 2.9 * i, 19.5 + j * 3, 0.28, 2.88, 2.98)
+      for (let i = 0; i < 5; i++) {
+        if (s > 0 && j === 5 && i < 2) continue
+        const trim = s > 0 && j === 6 && i < 2 ? 0.12 : 0
+        k.box(
+          m.limestone,
+          s * 6.11,
+          base + 1.45 + 2.9 * i,
+          19.5 + j * 3 + trim / 2,
+          0.28,
+          2.88,
+          2.98 - trim,
+        )
+      }
     }
     for (const h of [base + 0.23, 8.58, 8.92, 11.46]) {
       k.box(m.iron, s * 5.94, h, 28.55, 0.3, 0.34, 21)
@@ -64,7 +87,7 @@ function enclosure(m: Palette) {
     k.plane(m.jewel, s * 3.89, 4.5, windowZ - 0.54, 0.51, 8.35, Math.PI)
     k.line(m.iron, [s * 3.62, 4.32, windowZ - 0.4], [s * 2.03, 9.12, windowZ - 0.4], 0.3, 0.24)
     k.box(m.bronze, s * 3, upper + 0.094, windowZ - 0.21, 6, 0.19, 0.41)
-    k.plane(m.side, s * 5.94, 4.26, 35.13, 2.59, 8.4, (-s * Math.PI) / 2)
+    if (s < 0) k.plane(m.side, s * 5.94, 4.26, 35.13, 2.59, 8.4, (-s * Math.PI) / 2)
   }
   // A dark recessed arcade opposite the painting.
   for (let i = -1; i <= 1; i++) {

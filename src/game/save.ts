@@ -10,7 +10,14 @@ export const defaults = {
 }
 export type Settings = typeof defaults
 export const settings = { ...defaults }
-export const story = { resonant: false, awakened: false, mural: false }
+export const story = {
+  resonant: false,
+  awakened: false,
+  mural: false,
+  atlas: false,
+  core: false,
+  solar: false,
+}
 const key = 'latveria.hall.1'
 export function save() {
   try {
@@ -29,6 +36,7 @@ try {
       continue
     Object.assign(settings, { [k]: v })
   }
+  for (const id of ['atlas', 'core', 'solar'] as const) story[id] = data.story?.[id] === true
   story.mural = data.story?.mural === true
   story.resonant = data.story?.resonant === true
   story.awakened = story.resonant && data.story?.awakened === true

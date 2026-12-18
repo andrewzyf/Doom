@@ -35,7 +35,13 @@ export function galleryFloor(m: Finishes) {
         0.16,
         span / 6 - 0.006,
       )
-  k.box(m.black, 0, upper - 0.16, (far + windowZ) / 2, 12.6, 0.32, windowZ - far)
+  // Keep only the passage strip clear for the adjoining slab.
+  for (const [a, b] of [
+    [far, 33.45],
+    [36.45, windowZ],
+  ])
+    k.box(m.black, 5.95, upper - 0.16, (a + b) / 2, 0.7, 0.32, b - a)
+  k.box(m.black, -0.35, upper - 0.16, (far + windowZ) / 2, 11.9, 0.32, windowZ - far)
   for (const s of sides) {
     for (let i = 0; i < 3; i++) {
       k.box(

@@ -1,8 +1,12 @@
+import { mountains } from '../world/sky'
+import { court, terrace } from '../world/layout'
 import * as T from 'three'
+import { buildWings } from '../world/wings'
+import { Portals } from './portals'
 import { architecture } from '../world/hall'
 import { buildGallery } from '../world/gallery'
 import { gallery } from '../world/galleryRoom'
-import { gate, hall, landingY, passage } from '../world/room'
+import { gate, hall, passage } from '../world/room'
 import { settings, story, type Quality } from '../game/save'
 import { economy } from './economy'
 import { palette } from './materials'
@@ -25,10 +29,9 @@ export class View {
   private economy: ReturnType<typeof economy>
   private frustum = new T.Frustum()
   private clip = new T.Matrix4()
-  private opening = new T.Box3(
-    new T.Vector3(-passage.halfWidth, landingY, passage.at[1] - 0.65),
-    new T.Vector3(passage.halfWidth, 8.1, passage.end + 0.05),
-  )
+  private wings = buildWings(this.mats)
+  private sky = mountains()
+  private portals = new Portals()
   private pavingBounds = new T.Box3(new T.Vector3(-11, 0, -14), new T.Vector3(11, 0.09, gate.z))
   private reflectivity = 0
   light = illuminate(this.scene, hall, this.mats)
@@ -44,7 +47,7 @@ export class View {
   constructor(canvas: HTMLCanvasElement, art: T.Texture) {
     this.gallery = buildGallery(this.mats, art)
     const architecture = new T.Group()
-    architecture.add(this.model.room, this.gallery.room)
+    architecture.add(this.model.room, this.gallery.room, ...this.wings.map((w) => w.group))
     this.economy = economy(architecture, this.mats)
     this.renderer = new T.WebGLRenderer({
       canvas,
@@ -54,7 +57,7 @@ export class View {
     })
     this.renderer.toneMapping = T.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 0.98
-    this.scene.add(architecture)
+    this.scene.add(architecture, this.sky)
     this.renderer.shadowMap.type = T.PCFShadowMap
     this.renderer.shadowMap.autoUpdate = false
     this.configure(settings.quality)
@@ -125,17 +128,31 @@ export class View {
     c.updateMatrixWorld()
     const inHall = player.room.id === hall.id
     this.light.blend(
-      gallery.lighting,
+      inHall ? gallery.lighting : player.room.lighting,
       T.MathUtils.smoothstep(player.z, passage.at[1] - 1.5, passage.end + 2.5),
     )
-    // Both rooms stay resident. If the only opening is outside the view,
-    // reject the neighbouring batches before the renderer traverses them.
     this.frustum.setFromProjectionMatrix(
       this.clip.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse),
     )
-    const linked = this.frustum.intersectsBox(this.opening)
-    this.gallery.room.visible = !inHall || linked
-    const showHall = inHall || linked
+    const visible = this.portals.update(player.room, c, this.frustum)
+    // Include the balcony and distant skyline through either outside doorway.
+    if (visible.has(terrace) || visible.has(court)) {
+      visible.add(court)
+      visible.add(terrace)
+    }
+    this.sky.visible = visible.has(court)
+    if (this.sky.visible) this.sky.position.copy(c.position)
+    for (const w of this.wings) {
+      w.group.visible = visible.has(w.space)
+      if (!w.group.visible) continue
+      w.update?.(time)
+      if (w.books) {
+        const limit = settings.quality === 'low' ? 17 : 26
+        w.books.visible = (player.x - 50.1) ** 2 + (player.z - 38.5) ** 2 < limit * limit
+      }
+    }
+    this.gallery.room.visible = visible.has(gallery)
+    const showHall = visible.has(hall)
     if (showHall && !this.model.room.visible) this.renderer.shadowMap.needsUpdate = true
     this.model.room.visible = showHall
     this.light.effects.visible = showHall

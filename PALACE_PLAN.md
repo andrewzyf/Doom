@@ -1,30 +1,19 @@
 # Palace expansion plan
 
-**Playable now** · Start on the entry landing. Walk forward for the throne room or turn around and descend five steps to the mural gallery. Cross the inlaid circle and climb six steps to the pendant and glass. Look back through the opening for a long view of the throne.
+**Playable build · 12 spaces, 13 two-way joins.** This is a walking map for the game. Every link between separate rooms is **ORIGINAL**. The evidence establishes a few internal sightlines. It leaves the overall floor plan unresolved.
 
-**Next room** · The ceremonial stair hall. Start with a short connecting passage and a simple blockout of the broad staircase. The Final Trailer gives the stair a much stronger visual basis than the exterior or private apartments.
+## Follow the palace on foot
 
-## Proposed walking map
+| Route | Sequence |
+| --- | --- |
+| Main axis with a turn at the pendant | Throne Room ↔ Mural Gallery ↔ High Passage ↔ Grand Staircase ↔ Gate Hall ↔ Sun Court |
+| Upper branch | Grand Staircase upper landing ↔ East Cloister ↔ Sun Terrace |
+| Royal circuit | East Cloister ↔ Royal Library ↔ Royal Chamber ↔ East Cloister |
+| Lower circuit | Grand Staircase lower landing ↔ Armoury ↔ Laboratory ↔ Gate Hall ↔ Grand Staircase |
 
-This is a game layout. **All connections between distinct rooms are original.** The footage establishes some sightlines within spaces. No shot reveals this entire route. All playable paths work both ways without solving a puzzle.
+From the start turn around and descend to the gallery. Pass the mural, climb the six steps, then turn left beneath the pendant. Go straight across the grand landing for the cloister. Turn right to descend towards the gates. The armoury is on the right at the bottom. The terrace overlooks the same court 4.32 m below. Its parapet prevents a drop. Return by the cloister.
 
-```text
-Gatehouse and arrival court
-           ↕
-Entrance vestibule  ─── Side stair
-           ↕                ↕
-Ceremonial stair       Court balcony
-           ↕                ↕
-Upper passage          Royal study
-           ↕                ↕
-Mural gallery ──────────────┘         ┐
-           ↕                          │
-Open arch and entry landing          │ Playable today
-           ↕                          │
-Floor seal and throne dais           ┘
-```
-
-From the proposed courtyard, follow the high windows up the ceremonial stair. A turn in the upper passage would reveal the mural before the throne. The return loop would use a balcony overlooking the same court, so the player could recognize the destination of the side stair.
+[Grand Staircase](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Royal Library](docs/library.jpg) · [Royal Chamber](docs/suite.jpg) · [Armoury](docs/armoury.jpg) · [Laboratory](docs/lab.jpg) · [Sun Terrace](docs/terrace.jpg)
 
 ## Evidence by area
 
@@ -34,20 +23,31 @@ See [the shot log and all eight uploaded views](REFERENCE.md) for sources, times
 | --- | --- | --- | --- |
 | Throne bay and entry · 6, 8 | At 00:08–00:09 the [Disney spot](https://video.disney.com/watch/avengers-doomsday-in-theaters-december-18-6623d4b3cb9324866a750a15) shows a diamond landing, short inner flight, reflective circle and raised throne together. | Roughly 1.3–1.5 m of rise at the seat. A second angle shows leaded panels but the reverse wall is unresolved. | Eight-step, 1.44 m dais, functioning seal, rear portal and path into the gallery. |
 | Mural landing · 1 | [Special Look](https://video.disney.com/watch/avengers-doomsday-special-look-in-theaters-december-18-6590e687598031d27d85088d) at 00:25–00:26 shows the framed painting, lamps, steps, pendant and bright panes in one view. | A work roughly four to five people tall. It may occupy a landing within a larger hall. | A separate gallery, new artwork, eleven-star discovery, upper window bay and exact stair counts. |
-| Procession stair · 7, 2, 5 | [Final Trailer](https://video.disney.com/watch/avengers-doomsday-final-trailer-in-theaters-december-18-660f643edd5a3deb74251fcd) at 01:22–01:26 shows a broad flight with ribs, fire bowls and a luminous upper opening. | A ceremonial route, given the width and staging. Poster and crop (5, 2) suggest glazing motifs only. | Placing it in a separate hall. Its destination remains unknown. |
-| Corridors and royal rooms | No verified continuous passage or private suite. | Similar lamps and glass suggest shared design cues. | Upper passage, vestibule, study and side stair. A library or royal chamber could later branch from the study. |
-| Exterior · 3, 4 | No verified palace façade, gate or courtyard. | The supplied views may show the same tower. Its relation to Castle Doom is unknown. | Enclosed court, gatehouse, balcony and distant ridges. Leave Doomstadt Tower out. |
+| Procession stair · 7, 2, 5 | [Final Trailer](https://video.disney.com/watch/avengers-doomsday-final-trailer-in-theaters-december-18-660f643edd5a3deb74251fcd) at 01:22–01:26 shows a broad flight with ribs, fire bowls and a luminous upper opening. | A ceremonial route, given the width and staging. Poster and crop (5, 2) suggest glazing motifs only. | Separate 22 × 26 m hall, 24 risers at 0.18 m, glazed head wall, side entries and two landings. The film destination remains unknown. |
+| High Passage and East Cloister | No verified corridor between the references. | Repeating vertical glass, gold bands and dark ribs suggest compatible finishes. | Glazed 10 m passage from the pendant landing and 38 m east corridor connecting the apartments and terrace. |
+| Gate Hall | No verified outer entrance. | The short approach in 8 is visible inside the throne space. It cannot identify the front door. | Four piers, suspended lights, open bronze doors and approach to the court. |
+| Sun Court and Sun Terrace · 3, 4 | No verified palace façade, balcony or court. | The exterior views may share a tower. Its relationship to Castle Doom remains unknown. | Gatehouse, rooftop silhouettes, 44 × 28 m court, orrery, overlook and mountain panorama. Doomstadt Tower excluded. |
+| Royal Library and Royal Chamber | No verified private interiors. | No defensible room placement. | Floor-to-ceiling stacks, atlas, ceremonial desk, canopy bed, wardrobes and joined rooms. |
+| Armoury and Laboratory | No verified workshop or armoury. | No defensible room placement. | Shield and spear racks, sword display, coils, suspended core and the lower loop. |
 
-## Small, testable stages
+## Completed stages and implementation
 
-1. **Complete · Hall and gallery.** [Room data](src/world/galleryRoom.ts) places the painting on the right when entering from the hall. A 6.68 m opening at Z 17.8 joins the rooms at Y −0.90 m. The gallery floor is at −1.80 m. The frame is about 6.1 × 8.7 m. The wall position, opening, dimensions and alignment are original. [Passage traversal](src/world/palace.ts) keeps the player's heading, speed and active touch inputs. Test the [return route](docs/QA.md) with the mural and seal activated in both orders.
-2. **Upper passage.** Leave the end glass intact. Prototype a side opening beside the pendant and one turn to the stair head. A player walking either way should see a recognizable landmark. Check diagonal collision, sprinting, cancellation and recovery.
-3. **Ceremonial stair.** First test a broad descent with a plain lower landing. Then add ribbed piers, recessed wall circles, glass and fire bowls. Match the low axial trailer view. Verify each tread height, edge and return climb. Keep it independent of the throne steps.
-4. **Vestibule and court.** Enclose the bottom landing, then open one door onto a small court. Add the gatehouse and distant silhouettes separately. Check exposure on re-entry and the cost of the longest outdoor view.
-5. **Return loop.** Add the study, then the balcony, then the side stair. Test the full circuit both ways. Revisit these invented links first if footage identifies either entrance.
+1. **Hall and gallery.** The 6.68 m rear opening joins the rooms at Y −0.90 m. The gallery descends to −1.80 m, then climbs to −0.72 m. The original seat, mural, floor seal and their discoveries remain available.
+2. **High Passage and Grand Staircase.** The opening is in the side bay at Z 34.95. The end glazing stays in place. The broad flight descends along +Z to −5.04 m. Each 0.42 m tread owns its top. Gold nosings attach to the riser face.
+3. **Gate Hall and Sun Court.** The pitched gatehouse faces the open court. The approach is walkable through the open leaves. Exterior access ends at the parapet. Distant mountains and tower roofs are scenery.
+4. **Upper wing.** The cloister serves both apartments. The terrace projects over the lower court. The atlas at the desk reveals a clue to the other devices.
+5. **Lower wing.** The armoury joins the lower landing to the lab, which opens into the Gate Hall. Activating the core gives the courtyard orrery a second orbit. Both devices and the book can be switched independently. The discoveries persist in the original browser save.
+6. **Navigation.** [Travel](docs/travel.jpg) shows adjacent rooms and optional shortcuts from title or pause. No objective locks a threshold. [Tests](docs/QA.md) cover the joins, controls, surfaces and discoveries.
 
-## iPad performance gates
+Revise coordinates in [layout.ts](src/world/layout.ts). Each join creates reciprocal exits, drives the new wall openings and informs visibility. Keep the bespoke gallery opening and gate façade aligned when changing those joins. Update the fixtures, solids, lighting positions, Travel entries and [regression tests](tests/wings.test.ts) together.
 
-- The first two rooms share one scene, stone finishes, glass, lamp modules and the audio context. Keep both resident for uninterrupted sightlines. Skip the adjoining room when the arch is outside the camera view. The gallery uses local shading and light shafts without a second reflection pass. Keep one exposed surface per tread.
-- Before adding a third large space, use the passage bend to hide loading. Retain shared resources, release distant room-specific geometry and textures and compare GPU resource counts after ten round trips. Use a simplified view of the court from the balcony.
-- Preserve [adaptive resolution](src/render/view.ts). Start on Medium with its 1.13 MP cap and cached 1024² shadows. Target sustained 30 FPS over ten minutes on an actual iPad. Record model, iPadOS, browser, frame rate and stalls while looking through the entire palace axis. Compare Low and High. Check Safari and Chrome, both orientations, simultaneous movement and looking, pause, backgrounding and audio resume. Device measurements remain outstanding.
+## Remaining work in order
+
+1. **Device pass.** On a physical iPad record model, OS, Safari and Chrome, ten minutes per preset, lowest sustained FPS, warmth, reloads and stalls. Walk the long cloister, look from the court through the gates and repeat ten round trips. Exercise two thumbs plus sprint, pause, background, rotate and resume sound. Target sustained 30 FPS on Medium. This remains unverified.
+2. **Recommended next build · a return stair.** Prototype an original side flight from the terrace down the east edge of the court. Preserve the lower route underneath. Test both levels, the parapet opening, sightlines and falling recovery before dressing the stair. This closes the largest remaining walking loop.
+3. **Exterior perimeter.** Only the court-facing façade, gate and terrace are playable. Build the outer approach and side elevations one at a time if desired. The roof, towers and mountain landscape remain inaccessible. Require new evidence before attributing these designs to the film.
+4. **Future evidence.** Recheck the head of the procession, the approach beyond the left pier, unseen mural returns and any exterior establishing shot. Replace invented links as evidence arrives. Additional residential, service or underground rooms are speculative.
+
+## iPad budget
+
+Share one scene, audio context, materials and procedural textures. Keep the existing adaptive resolution and the hall-only planar reflection. Medium starts with a 1.13 MP cap and cached 1024² shadows. Low uses simplified shading. The renderer tests the camera frustum and overlapping doorway angles, shares the outside views and omits distant book detail. The twelve areas still reside in memory. Profile memory on hardware before extending the perimeter. If that becomes a constraint, stream unique wing resources behind the passage turn while retaining shared materials and collision data.

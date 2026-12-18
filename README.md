@@ -4,7 +4,11 @@ An unofficial first-person exploration game inspired by the palace in *Avengers:
 
 ![The title screen rendered in the game](docs/title.jpg)
 
-**Two connected rooms.** Turn around at the entrance, walk through the open arch and descend to the gallery. Stand near the centre of the inlaid circle and face the painting on your right. Tap **Trace the gilded arc** or press **E**. The mural, seal and throne are optional discoveries. Walk back through the same arch or use **Return to gate** in the pause menu.
+**Explore 12 connected areas.** For the quickest view of the expansion, choose **Travel → Grand Staircase** on the title screen. For the full walk, enter the palace and turn around. Descend to the mural, go up the steps at the far end and turn left under the chandelier. Follow the passage to the grand landing. Cross to the royal wing or go down the stairs toward the open gates.
+
+The **Travel** menu lists the rooms adjoining your current location. All routes can be walked both ways. Try opening the star atlas on the library desk, igniting the core in the laboratory, then turning the orrery outside. In the gallery, face the painting from the inlaid circle and tap **Trace the gilded arc**. All discoveries are optional and fictional.
+
+[Stairs](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Library](docs/library.jpg) · [Laboratory](docs/lab.jpg) · [Travel menu](docs/travel.jpg)
 
 [Gallery](docs/gallery.jpg) · [Mural](docs/mural.jpg) · [Return view](docs/gallery-return.jpg) · [Evidence](REFERENCE.md) · [Expansion plan](PALACE_PLAN.md)
 
@@ -43,7 +47,7 @@ npm run build
 npm run preview -- --host 0.0.0.0 --port 3000 --strictPort
 ```
 
-Open `http://localhost:3000` on the serving computer. For a trusted local network, use the computer's LAN address on the tablet. The complete static site is in **dist/** with relative paths. Serve that directory over HTTP(S). No Node runtime is needed for the built game. No public deployment is configured.
+Open `http://localhost:3000` on the serving computer. For a trusted local network, use the computer's LAN address on the tablet. The complete static site is in **dist/** with relative paths. Serve that directory over HTTP(S). No Node runtime is needed for the built game. The repository is linked to Vercel. The expansion branch disables Git deployments for itself in `vercel.json`. Merging to the production branch may publish the game.
 
 ## Graphics and performance
 
@@ -55,7 +59,7 @@ Select **Settings → Show FPS** for a reading averaged over at least three seco
 | Medium (default) | 1.13 million | Physically based finishes, 1024² cached shadows, 320 px floor reflection, light shafts |
 | High | 2.75 million | 2048² cached shadows, 720 px reflection, higher display scale and particle budget |
 
-During play, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. Both rooms stay in memory, with the adjacent room culled when the doorway is out of view. There is no full-screen bloom, real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
+During play, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. All rooms stay in memory. The renderer checks doorways and sightlines before drawing other rooms, and skips distant book spines. The court and elevated terrace share one panorama. There is no full-screen bloom, real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
 
 ## Project guide
 
@@ -65,10 +69,11 @@ TypeScript, Three.js, WebGL 2, Vite, HTML/CSS and the Web Audio API. No physics 
 - `src/world/room.ts` owns room data, spawn, collision, elevations, exits, lighting, ambience and interactive targets. `hall.ts`, `floor.ts` and `throne.ts` build it from reusable parts.
 - `src/render/` handles material shaders, procedural textures, instancing, lighting, camera, quality, disposal and an optional lazy glTF/GLB loader. The architecture is procedural. The gallery uses one locally packaged painting.
 - `src/game/` handles the walking controller, independent pointers, audio synthesis, prompts, persistence and menus. `tests/` exercises movement, recovery, collision and progression.
+- `src/world/galleryRoom.ts` defines the lower gallery and stair heights. `palace.ts` resolves movement through two-way openings on all four walls. `gallery.ts`, `galleryFloor.ts` and `mural.ts` build the new room.
+- `src/world/layout.ts` defines the new spaces and joins. `wings.ts` assembles the builders in `ceremonial.ts`, `court.ts`, `apartments.ts` and `workshops.ts`. They share `masonry.ts`. `discoveries.ts` renders the new interactions.
+- `src/render/portals.ts` limits which rooms render. `wingLight.ts` shades the new areas. `src/world/sky.ts` draws the distant ridges procedurally.
 
-- `src/world/galleryRoom.ts` defines the lower gallery and stair heights. `palace.ts` resolves the two-way connection. `gallery.ts`, `galleryFloor.ts` and `mural.ts` build the new room.
-
-Next priorities are physical iPad profiling and a short passage to the processional stair. The connection between the current rooms is original. The far window is the present exploration limit.
+The playable exterior covers the court, gate façade and terrace. The mountains are scenery. The expansion plan separates the three sets of architectural references from the invented connections and rooms. Physical iPad profiling and a return stair between terrace and court are next priorities.
 
 ## Credits
 

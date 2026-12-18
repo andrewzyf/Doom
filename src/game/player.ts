@@ -28,7 +28,7 @@ export class Player {
     this.x = x
     this.z = z
     this.yaw = yaw
-    this.pitch = 0.095
+    this.pitch = this.room.spawn.pitch ?? 0.095
     this.y = this.room.ground(x, z)
     this.eye = this.y + tuning.height
     this.stop()
@@ -53,7 +53,7 @@ export class Player {
     const b = this.room.bounds
     if (
       !Number.isFinite(this.x + this.y + this.z + this.yaw + this.pitch) ||
-      this.y < -2 ||
+      this.y < this.room.ground(this.x, this.z) - 3 ||
       this.x < b.left ||
       this.x > b.right ||
       this.z < b.front ||
