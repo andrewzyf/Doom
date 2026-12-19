@@ -1,3 +1,6 @@
+import { Audience } from '../character/audience'
+import { Hands } from '../character/hands'
+import { PerformanceState } from '../game/performance'
 import { mountains } from '../world/sky'
 import { court, terrace } from '../world/layout'
 import * as T from 'three'
@@ -19,6 +22,10 @@ const presets = {
 }
 export class View {
   scene = new T.Scene()
+  performance = new PerformanceState()
+  private audience = new Audience()
+  private hands = new Hands()
+  private showHands = false
   // Reserve more depth precision for shallow-angle inlays across the hall.
   camera = new T.PerspectiveCamera(62, 1, 0.1, 70)
   mirrorCamera = new T.PerspectiveCamera()
@@ -55,15 +62,20 @@ export class View {
       antialias: true,
       alpha: false,
     })
+    // Keep per-frame metrics including the reflection and viewmodel passes.
+    this.renderer.info.autoReset = false
     this.renderer.toneMapping = T.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 0.98
-    this.scene.add(architecture, this.sky)
+    this.scene.add(architecture, this.sky, this.audience.mesh)
+    this.audience.mesh.visible = false
     this.renderer.shadowMap.type = T.PCFShadowMap
     this.renderer.shadowMap.autoUpdate = false
     this.configure(settings.quality)
   }
   configure(q: Quality) {
     const p = presets[q]
+    this.audience.configure(q)
+    this.hands.configure(q)
     this.economy.apply(q === 'low')
     this.renderer.shadowMap.type = q === 'high' ? T.PCFShadowMap : T.PCFSoftShadowMap
     const sun = this.light.sun
@@ -124,6 +136,11 @@ export class View {
       c.rotation.set(player.pitch, player.yaw, 0, 'YXZ')
       c.fov = w < h ? 76 : 63
     }
+    const state = this.performance
+    this.audience.mesh.visible = !menu && state.inShot
+    this.showHands = !menu && !state.inShot
+    if (this.audience.mesh.visible) this.audience.pose(state, c, time)
+    else if (this.showHands) this.hands.pose(state, c.aspect, time)
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
     const inHall = player.room.id === hall.id
@@ -159,12 +176,13 @@ export class View {
     if (this.gallery.room.visible) this.gallery.update(time, story.mural, pulse)
     // The hall mirror is not refreshed below the threshold. Never reuse
     // its last projection on a distant surface viewed from the gallery.
-    const seesFloor = inHall && this.frustum.intersectsBox(this.pavingBounds)
+    const seesFloor = inHall && !state.inShot && this.frustum.intersectsBox(this.pavingBounds)
     this.mats.reflect.value = seesFloor ? this.reflectivity : 0
     if (!seesFloor) this.dirty = true
   }
   draw() {
     const { camera, renderer, scene, mirrorCamera: cam } = this
+    renderer.info.reset()
     const moved = !this.previous.equals(camera.matrixWorld)
     // Reprojecting the previous view during a turn stretched the edge texels
     // across the floor. Cache only while both camera and seal are still.
@@ -188,8 +206,11 @@ export class View {
       this.model.paving.visible = true
     }
     renderer.render(scene, camera)
+    if (this.showHands) this.hands.draw(renderer)
   }
   dispose() {
+    this.hands.dispose()
+    this.audience.mesh.skeleton.dispose()
     this.scene.traverse((o) => {
       if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Sprite) {
         o.geometry.dispose()

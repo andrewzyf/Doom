@@ -48,13 +48,17 @@ async function start() {
   menu(false)
   const notice = el('notice'),
     action = el('action'),
+    channelButton = el('channel'),
+    hud = el('hud'),
+    veil = el('veil'),
     label = action.querySelector('span')!
-  const input = new Input(el('stage'), el('stick'), el('knob'), el('run'), use, pause)
+  const input = new Input(el('stage'), el('stick'), el('knob'), el('run'), use, pause, channel)
   await progress(2)
   const art = await new TextureLoader().loadAsync(import.meta.env.BASE_URL + 'meridian.webp')
   art.colorSpace = SRGBColorSpace
   art.anisotropy = 4
   const view = new View(canvas, art)
+  const state = view.performance
   let mode: 'menu' | 'playing' | 'paused' = 'menu',
     previous = 0,
     quality = settings.quality
@@ -77,7 +81,7 @@ async function start() {
   }
   function enter() {
     if (mode === 'menu') {
-      notice.textContent = 'The mural gallery lies behind you.'
+      notice.textContent = 'Welcome home, Doctor Doom.'
       noticeUntil = t + 5
     }
     sound.start()
@@ -90,10 +94,43 @@ async function start() {
     previous = performance.now()
     needsRedraw = true
   }
+  function channel() {
+    if (mode === 'playing' && state.channel()) sound.channel()
+  }
+  function updateControls() {
+    if (input.frozen !== state.active) {
+      input.frozen = state.active
+      hud.classList.toggle('cinematic', state.active)
+    }
+    const opacity = String(state.veil)
+    if (veil.style.opacity !== opacity) veil.style.opacity = opacity
+    if (channelButton.getAttribute('aria-disabled') !== String(state.busy))
+      channelButton.setAttribute('aria-disabled', String(state.busy))
+    const message =
+      state.phase === 'seated' ? 'Stand up' : state.active ? '' : prompt(focus(player))
+    if (message !== lastPrompt) {
+      label.textContent = lastPrompt = message
+      action.hidden = !message
+    }
+  }
   function use() {
     if (mode !== 'playing') return
+    if (state.active) {
+      state.stand()
+      updateControls()
+      return
+    }
     const id = focus(player)
     if (!id) return
+    if (id === 'throne') {
+      input.clear()
+      player.stop()
+      state.sit()
+      notice.textContent = ''
+      updateControls()
+      return
+    }
+    state.activate()
     notice.textContent = interact(id)
     noticeUntil = t + 4
     if (id === 'core' || id === 'atlas' || id === 'solar') {
@@ -115,8 +152,8 @@ async function start() {
     player.reset()
     sound.enter(room)
     notice.textContent = ''
-    action.hidden = true
-    lastPrompt = ''
+    state.reset()
+    updateControls()
     pulse = muralPulse = 0
   }
   el('return').onclick = () => {
@@ -136,7 +173,18 @@ async function start() {
     sound.volume()
     if (!settings.muted && mode === 'menu') sound.start()
   }
-  action.onclick = use
+  // Secondary touch pointers (e.g. while moving) do not synthesize clicks.
+  function bind(button: HTMLElement, trigger: () => void) {
+    button.onclick = trigger
+    button.onpointerdown = (event) => {
+      if (!event.isPrimary && event.pointerType === 'touch') {
+        event.preventDefault()
+        trigger()
+      }
+    }
+  }
+  bind(action, use)
+  bind(channelButton, channel)
   window.addEventListener('preferences', () => {
     sound.volume()
     if (quality !== settings.quality) {
@@ -180,13 +228,21 @@ async function start() {
     ) {
       const elapsed = previous ? (now - previous) * 0.001 : 0
       previous = now
-      const dt = Math.min(0.1, elapsed)
+      const dt = Math.max(0, Math.min(0.1, elapsed))
       t += dt
       if (mode === 'playing') {
         const fps = view.adapt(elapsed)
         if (fps !== undefined && settings.fps) el('fps').textContent = fps.toFixed(1) + ' FPS'
         const before = player.room
-        const distance = input.step(player, dt)
+        const distance = state.active ? 0 : input.step(player, dt)
+        const phase = state.phase
+        if (state.advance(dt, distance)) sound.footfall()
+        if (phase === 'approach' && state.phase === 'seated') {
+          notice.textContent = interact('throne')
+          noticeUntil = t + 3
+          sound.chord(story.awakened)
+          pulse = 1
+        }
         if (player.room.id !== before.id) {
           sound.enter(player.room)
           notice.textContent = player.room.name
@@ -194,11 +250,7 @@ async function start() {
         }
         sound.step(distance, player.x, player.z)
         muralPulse = Math.max(0, muralPulse - dt * 0.36)
-        const message = prompt(focus(player))
-        if (message !== lastPrompt) {
-          label.textContent = lastPrompt = message
-          action.hidden = !message
-        }
+        updateControls()
         if (t > noticeUntil && notice.textContent) notice.textContent = ''
         pulse = Math.max(0, pulse - dt * 0.29)
       }

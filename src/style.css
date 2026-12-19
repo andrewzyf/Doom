@@ -641,3 +641,74 @@ dialog.directory {
     margin: 4px 0 10px;
   }
 }
+#veil {
+  position: fixed;
+  inset: 0;
+  background: #010705;
+  opacity: 0;
+  pointer-events: none;
+}
+#channel {
+  position: absolute;
+  right: calc(var(--pad) + env(safe-area-inset-right));
+  bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+  padding: 8px 15px;
+  gap: 10px;
+  background: #021512c9;
+  color: var(--light);
+  border: 1px solid #edd5a775;
+  font: 550 14px var(--roman);
+  letter-spacing: 0.06em;
+}
+#channel svg {
+  display: none;
+}
+.touch #channel {
+  right: calc(6% + 82px + env(safe-area-inset-right));
+  bottom: calc(6% + env(safe-area-inset-bottom));
+  flex-direction: column;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  gap: 2px;
+  border-radius: 50%;
+  background: #05251fbb;
+  font-size: 10px;
+}
+.touch #channel svg {
+  display: block;
+  color: #acf5cc;
+  width: 30px;
+  height: 30px;
+}
+#channel[aria-disabled='true'] {
+  color: #aceec9;
+  border-color: #94faca;
+  box-shadow: inset 0 0 18px #31cc8a77;
+}
+.cinematic #stage {
+  /* Keep the lock target in the document while the camera is directed. */
+  pointer-events: none;
+}
+.cinematic #stick,
+.cinematic #run,
+.cinematic #channel,
+.cinematic .reticle {
+  display: none;
+}
+.cinematic #action {
+  min-height: 58px;
+  min-width: 164px;
+  bottom: calc(6% + env(safe-area-inset-bottom));
+  background: #04221eef;
+  border-color: var(--gold);
+}
+.cinematic #notice {
+  top: auto;
+  bottom: calc(6% + 72px + env(safe-area-inset-bottom));
+}
+@media (max-width: 520px) {
+  .touch:not(.paused) #hud:not(.cinematic) #action {
+    bottom: calc(6% + 135px + env(safe-area-inset-bottom));
+  }
+}

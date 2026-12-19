@@ -8,6 +8,8 @@ export function focus(p: Player) {
       dy = o.y - p.eye
     const distance = Math.hypot(dx, dz)
     if (distance > o.range) continue
+    // Begin the approach from the open side of the chair.
+    if (o.id === 'throne' && p.z < o.z + 0.8) continue
     const facing = -(Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz)
     const dot = (facing * Math.cos(p.pitch) + dy * Math.sin(p.pitch)) / Math.hypot(distance, dy)
     if (o.id === 'mural') {
@@ -35,8 +37,7 @@ export function prompt(id: ReturnType<typeof focus>) {
   if (id === 'solar') return story.solar ? 'Still the orrery' : 'Turn the orrery'
   if (id === 'mural') return story.mural ? 'Recall the stars' : 'Trace the gilded arc'
   if (id === 'dial') return story.resonant ? 'Sound the seal' : 'Awaken the seal'
-  if (id === 'throne')
-    return story.awakened ? 'Echo the oath' : story.resonant ? 'Bind the seal' : 'Touch the throne'
+  if (id === 'throne') return 'Take the throne'
   return ''
 }
 export function interact(id: ReturnType<typeof focus>) {

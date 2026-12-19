@@ -3,6 +3,8 @@ import type { Room } from '../world/room'
 import { defaults, save, settings, type Quality } from './save'
 
 const icons = {
+  channel:
+    '<circle cx="12" cy="12" r="8"/><path d="M12 1l6 11-6 11-6-11Z M1 12l11-5 11 5-11 5Z"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
   travel: '<circle cx="12" cy="12" r="9"/><path d="m16 6-2 8-6 4 2-8Z M10 10l4 4"/>',
   settings:
     '<circle cx="12" cy="12" r="3.5"/><path d="m9 4 .8-2h4.4l.8 2 2 .95 2.2-.68 2.1 3.7-1.6 1.7v4.7l1.6 1.7-2.1 3.7-2.2-.7-2 .94-.8 2H9.8L9 20l-2-.94-2.2.7-2.1-3.7 1.6-1.7v-4.7l-1.6-1.7 2.1-3.7L7 5Z"/>',
@@ -38,6 +40,7 @@ type Panel = 'travel' | 'controls' | 'settings' | 'credits'
 
 export function interfaceHTML(current: () => Room, travel: (r: Room) => void) {
   el('ui').innerHTML = `
+  <div id="veil"></div>
   <div class="shade"></div>
   <main id="menu">
     <div class="title">${crown}<h1>DOOM</h1>
@@ -50,10 +53,11 @@ export function interfaceHTML(current: () => Room, travel: (r: Room) => void) {
   <button class="circle" id="audio" aria-label="Mute">${icon('sound')}</button>
   <section id="hud" hidden>
     <div id="stage"><div id="stick"><span id="knob"></span></div><button id="run" class="circle" aria-label="Hold to sprint">${icon('run')}</button></div>
+    <button id="channel" aria-keyshortcuts="F">${icon('channel')}<kbd>F</kbd>Channel</button>
     <button class="circle" id="pause" aria-label="Pause">${icon('pause')}</button>
     <span class="reticle"></span><output id="fps" hidden></output>
     <div id="notice" role="status"></div>
-    <button id="action" hidden>${icon('touch')}<kbd>E</kbd><span></span></button>
+    <button id="action" aria-keyshortcuts="E" hidden>${icon('touch')}<kbd>E</kbd><span></span></button>
   </section>
   <dialog id="panel" aria-labelledby="heading"><button id="close" aria-label="Back">${icon('close')}</button><h2 id="heading"></h2><div id="content"></div></dialog>`
   const panel = el('panel') as HTMLDialogElement
@@ -94,9 +98,9 @@ export function interfaceHTML(current: () => Room, travel: (r: Room) => void) {
       }
     }
     if (page === 'credits')
-      c.innerHTML = `<p>An unofficial fan exploration inspired by Marvel Studios’ <em>Avengers: Doomsday</em>.</p><p>Architecture, glass, interactions and sound were created for this experience. The gallery painting is original AI-generated artwork. The discoveries are fictional.</p><p>Rendered with Three.js · MIT<br>Typeset in Cinzel · SIL Open Font License</p><p>Marvel names belong to their respective owners. No affiliation or endorsement.</p>`
+      c.innerHTML = `<p>An unofficial fan exploration inspired by Marvel Studios’ <em>Avengers: Doomsday</em>.</p><p>Architecture, glass, character models, animation and sound were created for this experience. The gallery painting is original AI-generated artwork. The discoveries are fictional.</p><p>Rendered with Three.js · MIT<br>Typeset in Cinzel · SIL Open Font License</p><p>Marvel names belong to their respective owners. No affiliation or endorsement.</p>`
     if (page === 'controls')
-      c.innerHTML = `<h3>Touch</h3><p>Move with the left stick and drag on the right to look around. Hold the runner to sprint. Tap the diamond prompt to interact.</p><h3>Keyboard & mouse</h3><p>Move with WASD or the arrow keys. Look with the mouse or drag. Hold Shift to sprint, press E to interact, and Esc to pause.</p><h3>Exploration</h3><p>Look toward the throne or the round seal in the floor when you get close. Turn around at the starting gate and walk down the steps to find the mural gallery. Face the painting to inspect it. Continue up the steps and turn left beneath the chandelier. Cross the grand landing for the royal wing or descend toward the gate and court. Travel is available from the main menu and pause screen.</p>`
+      c.innerHTML = `<h3>Touch</h3><p>Move with the left stick and drag on the right to look around. Hold the runner to sprint. Tap Channel to cast a seal. Tap a diamond prompt to interact.</p><h3>Keyboard & mouse</h3><p>Move with WASD or the arrow keys. Look with the mouse or drag. Hold Shift to sprint, press F to channel, E to interact and Esc to pause.</p><h3>Exploration</h3><p>As Doctor Doom, approach the throne from the front and choose Take the throne. Select Stand up to resume exploring. Awaken the round floor seal first to bind it when you sit. Turn around at the starting gate and walk down the steps to find the mural gallery. Face the painting to inspect it. Continue up the steps and turn left beneath the chandelier. Cross the grand landing for the royal wing or descend toward the gate and court. Travel is available from the main menu and pause screen.</p>`
     if (page === 'settings') preferences(c)
     panel.showModal()
   }

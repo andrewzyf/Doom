@@ -11,7 +11,7 @@
 | Royal circuit | East Cloister ↔ Royal Library ↔ Royal Chamber ↔ East Cloister |
 | Lower circuit | Grand Staircase lower landing ↔ Armoury ↔ Laboratory ↔ Gate Hall ↔ Grand Staircase |
 
-From the start turn around and descend to the gallery. Pass the mural, climb the six steps, then turn left beneath the pendant. Go straight across the grand landing for the cloister. Turn right to descend towards the gates. The armoury is on the right at the bottom. The terrace overlooks the same court 4.32 m below. Its parapet prevents a drop. Return by the cloister.
+At the start, walk forward to the dais to sit as Doom. The optional throne sequence is **ORIGINAL** and leaves all routes open. To reach the gallery from the start, turn around and descend the steps. Pass the mural, climb the six steps, then turn left beneath the pendant. Go straight across the grand landing for the cloister. Turn right to descend towards the gates. The armoury is on the right at the bottom. The terrace overlooks the same court 4.32 m below. Its parapet prevents a drop. Return by the cloister.
 
 [Grand Staircase](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Royal Library](docs/library.jpg) · [Royal Chamber](docs/suite.jpg) · [Armoury](docs/armoury.jpg) · [Laboratory](docs/lab.jpg) · [Sun Terrace](docs/terrace.jpg)
 
