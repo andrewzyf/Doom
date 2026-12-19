@@ -109,10 +109,21 @@ export class Sound {
     this.walked += d
     if (this.walked < 0.88) return
     this.walked %= 0.88
+    this.footfall()
+  }
+  footfall() {
+    if (!this.ctx) return
     const t = this.ctx.currentTime
     this.strike(580, 0.58, 0.17, t, true)
     this.strike(95 + Math.random() * 12, 0.16, 0.24, t)
     this.strike(1400, 0.12, 0.13, t + 0.068, true)
+  }
+  channel() {
+    const t = this.ctx?.currentTime
+    if (t === undefined) return
+    for (const [i, n] of [162, 243, 486, 648].entries()) this.strike(n, 0.054, 1.1, t + i * 0.12)
+    this.strike(880, 0.12, 0.64, t + 0.72, true)
+    this.strike(81, 0.14, 1.25, t + 0.76)
   }
   chime() {
     const t = this.ctx?.currentTime

@@ -1,5 +1,25 @@
 # Palace checks
 
+## Playing as Doctor Doom
+
+[First person](touch.jpg) · [Channel](channel.jpg) · [Seal gesture](reach.jpg) · [Approach](approach.jpg) · [Seated](seated.jpg)
+
+**Production build.** TypeScript, Vite and all 20 tests passed. The three new tests cover gesture timing and interruption, approach direction, the fade and return, the top tread and finite joint transforms on Low, Medium and High. The main bundle is 652.98 kB minified, 183.57 kB gzip. The existing Vite size advisory remains. The game downloads no character assets.
+
+**WebKit on Linux.** I ran the static build at 1024 × 768 and 1366 × 768 with a reduced render scale, scripted keys and a controlled frame clock. I channeled, awakened the seal, climbed to the chair, took the throne, paused during the approach, resumed, waited seated, stood up, then repeated the sequence through Low, Medium and High. Moving and casting while seated did not change the prompt. I walked back and used the seal again. I also tested sitting without activating the seal, canceling with Travel and Return to gate, exiting to the menu while seated and starting again. A traversal through the gallery, both wings and court still reached the other devices. No console, page or asset errors were recorded.
+
+**Touch input.** During development I exercised the production bundle in Chromium with emulated touch at 1180 × 820 and device scale 0.25. I used the stick to reach the seal and throne, tapped both prompts, paused and resumed mid-approach, stood, cast again, backed away and sounded the seal. Simultaneous stick, look and Channel crossed the gate into Sun Court. Touch cancellation centered the stick. I rotated to 820 × 1180 and back, checked target sizes and separation, then cast and toggled the lab on High, Low and Medium. A final production check crossed into the court with four concurrent touch pointers for movement, look, sprint and Channel. Canceling released sprint and centered the stick. The lab action and pause still worked afterward. No page, console or asset errors were recorded.
+
+**Rendering.** The captures above are in-game screenshots at a simulated 1180 × 820 with the touch HUD in WebKit. They use the game’s adaptive resolution, including a reduced drawing buffer during the approach. Reviewed both camera cuts, adjusted the resting hands clear of the main touch targets, staggered the boots in the turn and added a soft boot contact shadow. The hand pass adds two draws and 15,672 triangles, with a third draw for the active sigil. A separate low-detail full-body rig appears only in the directed shot.
+
+**Limits.** These are software renderers on shared CPU resources. The in-game counter even sampled 0.5 FPS in Chromium under concurrent load on the return to the seal. The controlled clock checks behavior and cannot measure frame rate. Physical iPad speed, input latency, sound output, temperature and memory pressure remain unverified. The private server returned the same HTML, CSS, JavaScript and gallery asset as the build. An anonymous request at the external gateway returned HTTP 401.
+
+### Device check
+
+1. In landscape, use Medium and enable Show FPS. Walk toward the seal, steer with your other thumb, then use Channel while moving. Confirm the hand returns to rest and the center stays clear.
+2. Awaken the seal. Climb the steps, look at the chair and take the throne. Pause and resume during the walk. Confirm there is one Doom, the oath is saved and the camera holds until Stand up.
+3. Stand, look around and walk back to the seal. Test Travel to the laboratory, use the core and try casting again. Repeat with Low and High, checking the floor at shallow angles and rotating the device during the shot.
+
 ## Connected palace expansion
 
 [Title](title.jpg) · [Travel](travel.jpg) · [Grand Staircase](stair.jpg) · [Court](court.jpg) · [Terrace](terrace.jpg) · [Library](library.jpg) · [Chamber](suite.jpg) · [Armoury](armoury.jpg) · [Active laboratory](lab.jpg)

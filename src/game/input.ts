@@ -3,6 +3,7 @@ import type { Player } from './player'
 
 export class Input {
   active = false
+  frozen = false
   stickX = 0
   stickY = 0
   private ids = new Map<number, 'move' | 'look' | 'run'>()
@@ -21,6 +22,7 @@ export class Input {
     private run: HTMLElement,
     use: () => void,
     pause: () => void,
+    channel: () => void,
   ) {
     this.mode(this.touch)
     window.addEventListener('keydown', (e) => {
@@ -30,13 +32,21 @@ export class Input {
         return
       }
       if (e.code.startsWith('Arrow')) e.preventDefault()
-      if (!e.repeat && e.code === 'KeyE') use()
+      if (e.code === 'KeyE') {
+        if (!e.repeat) use()
+        return
+      }
+      if (this.frozen) return
+      if (e.code === 'KeyF') {
+        if (!e.repeat) channel()
+        return
+      }
       this.keys.add(e.code)
       this.mode(false)
     })
     window.addEventListener('keyup', (e) => this.keys.delete(e.code))
     document.addEventListener('mousemove', (e) => {
-      if (this.active && document.pointerLockElement === stage) {
+      if (this.active && !this.frozen && document.pointerLockElement === stage) {
         this.dx += e.movementX * 0.0024
         this.dy += e.movementY * 0.0024
       }
@@ -45,12 +55,16 @@ export class Input {
       if (this.active && !document.pointerLockElement) pause()
     })
     stage.addEventListener('pointerdown', (e) => {
-      if (!this.active) return
+      if (!this.active || this.frozen) return
       const mouse = e.pointerType === 'mouse'
       this.mode(!mouse)
       if (mouse && document.pointerLockElement === stage) return
       if (mouse) this.lock()
-      const kind = e.target === run ? 'run' : !mouse && e.clientX < innerWidth * 0.46 ? 'move' : 'look'
+      const kind = run.contains(e.target as Node)
+        ? 'run'
+        : !mouse && e.clientX < innerWidth * 0.46
+          ? 'move'
+          : 'look'
       for (const v of this.ids.values()) if (v === kind) return
       this.ids.set(e.pointerId, kind)
       stage.setPointerCapture(e.pointerId)
@@ -65,7 +79,7 @@ export class Input {
       } else run.classList.add('held')
     })
     stage.addEventListener('pointermove', (e) => {
-      if (!this.active) return
+      if (!this.active || this.frozen) return
       const kind = this.ids.get(e.pointerId)
       if (kind === 'move') this.axis(e)
       if (kind === 'look' && !document.pointerLockElement) {

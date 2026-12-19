@@ -1,8 +1,14 @@
 # DOOM · Throne of Latveria
 
-An unofficial first-person exploration game inspired by the palace in *Avengers: Doomsday*. Walk through the gate, cross the inlaid floor, and climb the eight-sided dais. You can explore without objectives. For a discovery, look toward the floor seal at close range, awaken it, then approach the throne.
+An unofficial first-person exploration game inspired by the palace in *Avengers: Doomsday*. Explore as Doctor Doom. Cross the inlaid floor and climb the eight-sided dais. The throne stays empty until you choose to sit. All 12 spaces are open from the start.
 
 ![The title screen rendered in the game](docs/title.jpg)
+
+**Take the throne.** Face the chair from the front steps and choose **Take the throne**. Watch Doom walk the last steps, turn and sit. Stay as long as you like. **Stand up** returns you to your previous viewpoint. For the oath, awaken the floor seal in the center of the hall before sitting. You can also sit without completing it.
+
+**Use the gauntlets.** Tap **Channel** to raise your right hand and release a luminous sigil. This gesture is cosmetic. To operate a device, approach it, look at it and use the contextual prompt. The left hand reaches out as the device responds. There is no combat.
+
+[First-person view](docs/touch.jpg) · [Channel](docs/channel.jpg) · [Floor seal](docs/reach.jpg) · [On the throne](docs/seated.jpg)
 
 **Explore 12 connected areas.** For the quickest view of the expansion, choose **Travel → Grand Staircase** on the title screen. For the full walk, enter the palace and turn around. Descend to the mural, go up the steps at the far end and turn left under the chandelier. Follow the passage to the grand landing. Cross to the royal wing or go down the stairs toward the open gates.
 
@@ -23,11 +29,13 @@ Use a recent WebGL 2 browser. On iPad, open the personal Cloud preview in Safari
 | Walk, sidestep, back up | Drag the left stick | WASD or arrows |
 | Look | Drag on the right while moving | Move the mouse, or drag if mouse capture is unavailable |
 | Sprint | Hold the runner | Hold Shift |
+| Channel | Tap Channel beside the runner | F |
+| Sit or stand | Take the throne or Stand up | E |
 | Interact | Face the object and tap its prompt | Face the object and press E |
 | Pause and settings | Tap the top-right pause button | Escape |
 | Recover | Pause → Return to gate | Pause → Return to gate |
 
-A prompt only appears at close range. Look down if you’re beside the seal. The browser remembers discoveries, volume, mute, graphics, camera and stick adjustments per origin. **Reset settings** preserves discoveries. To replay from scratch, remove the browser storage entry `latveria.hall.1`. With storage disabled, progress lasts for the current page.
+Pause freezes the throne sequence. Resume continues it. Travel, Main menu and Return to gate end the shot. Contextual prompts appear at close range. Look down if you’re beside the seal. The browser remembers discoveries, volume, mute, graphics, camera and stick adjustments per origin. **Reset settings** preserves discoveries. To replay from scratch, remove the browser storage entry `latveria.hall.1`. With storage disabled, progress lasts for the current page.
 
 ## Build and run
 
@@ -61,11 +69,18 @@ Select **Settings → Show FPS** for a reading averaged over at least three seco
 
 During play, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. All rooms stay in memory. The renderer checks doorways and sightlines before drawing other rooms, and skips distant book spines. The court and elevated terrace share one panorama. There is no full-screen bloom, real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
 
+## Player animation
+
+The gauntlets and full figure are original procedural models. The player sees one representation at a time. A brief fade switches to a staged approach on the top tread. The camera sweeps from behind Doom to the front of the chair. The exit fade restores the exact position and view from before the shot. The figure is a stylized interpretation. Foot placement, cape folds and hand contacts are authored for this chair. Cloth physics, motion capture, close-up finger contact with each device and a freely orbiting camera are outside this build.
+
+First-person hands use two additional draw calls. The sigil adds one during release. The throne view draws a single skinned figure and contact shadow, with the hall floor reflection suspended during the shot. Low omits brushed grain and secondary sigil markings. Medium and High retain them and use the normal adaptive resolution limits.
+
 ## Project guide
 
 TypeScript, Three.js, WebGL 2, Vite, HTML/CSS and the Web Audio API. No physics engine or asset server is required.
 
 - `src/main.ts` coordinates startup, play, pause, visibility and recovery.
+- `src/game/performance.ts` owns gesture timing and exclusive throne phases. `src/character/hands.ts`, `gauntlet.ts` and `sigil.ts` draw the first-person layer. `audience.ts` stages the camera and body. `armour.ts`, `regalia.ts` and `rig.ts` build the jointed costume. Replace these renderers independently of player collision and discovery state.
 - `src/world/room.ts` owns room data, spawn, collision, elevations, exits, lighting, ambience and interactive targets. `hall.ts`, `floor.ts` and `throne.ts` build it from reusable parts.
 - `src/render/` handles material shaders, procedural textures, instancing, lighting, camera, quality, disposal and an optional lazy glTF/GLB loader. The architecture is procedural. The gallery uses one locally packaged painting.
 - `src/game/` handles the walking controller, independent pointers, audio synthesis, prompts, persistence and menus. `tests/` exercises movement, recovery, collision and progression.
@@ -77,6 +92,6 @@ The playable exterior covers the court, gate façade and terrace. The mountains 
 
 ## Credits
 
-All game geometry, patterns, illumination effects and sounds were built for this project. The original gallery painting (`public/meridian.webp`) was generated with OpenAI image generation for this game. No film frame is used as a texture. The font is Cinzel by the Cinzel Project Authors, bundled through Fontsource under the SIL Open Font License 1.1. Three.js is distributed under MIT. See [bundled notices](public/THIRD_PARTY_NOTICES.txt). Film images and soundtrack are excluded. Marvel names and the referenced film belong to their respective owners. This personal fan project is unaffiliated.
+All game geometry, costume meshes, character motion, patterns, effects and synthesized sounds were built for this project. No third-party character, motion or film assets are included. The original gallery painting (`public/meridian.webp`) was generated with OpenAI image generation for this game. No film frame is used as a texture. The font is Cinzel by the Cinzel Project Authors, bundled through Fontsource under the SIL Open Font License 1.1. Three.js is distributed under MIT. See [bundled notices](public/THIRD_PARTY_NOTICES.txt). Film images and soundtrack are excluded. Marvel names and the referenced film belong to their respective owners. This personal fan project is unaffiliated.
 
 See [test notes](docs/QA.md) for actual browser coverage, performance measurements and hardware limitations.
