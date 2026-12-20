@@ -27,7 +27,7 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
   sun.shadow.bias = -0.0003
   const key = new T.PointLight(0xffd482, 25, 10, 1.8)
   key.position.set(-1.6, 4.7, -7.35)
-  const glow = new T.PointLight(0x4affb5, 0, 10)
+  const glow = new T.PointLight(0x65de94, 0, 10)
   glow.position.set(0, 1.35, 0)
   const rim = new T.DirectionalLight(0x9fcfc4, 0.59)
   rim.position.set(-6, 5, 4)
@@ -74,35 +74,20 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
     effects.add(a)
     return a
   }
-  const fire: T.Sprite[] = []
-  const flame = canvas(96, 160, (c) => {
-    for (let i = 0; i < 7; i++) {
-      c.fillStyle = i % 2 ? '#ffae28' : '#fff3ae'
-      const x = 14 + i * 11,
-        y = 7 + Math.sin(i * 4.31) * 24 + i * 8
-      c.beginPath()
-      c.moveTo(x, 156)
-      c.bezierCurveTo(x - 28, 126, x + 19, y + 25, x, y)
-      c.bezierCurveTo(x + 14, y + 31, x + 4, 82, x + 16, 145)
-      c.fill()
-    }
-  })
   for (const s of sides) {
     for (const [z, x] of lamps) {
       const y = z > 10 ? 1.26 : 2.16
-      haze(s * x, y, z, 3.7, 3.7, 0xff8623, 0.46)
+      haze(s * x, y, z, 4.4, 4.4, 0xff8623, 0.59)
       haze(s * x, y, z, 1.55, 1.14, 0xffb139, 0.77)
     }
-    haze(s * 2.16, 6.5, -10.94, 8, 15, 0xffe58e, 0.42)
-    haze(s * 3.21, 2.89, -9.93, 7, 9, 0x6affb9, 0.28)
+    haze(s * 2.16, 6.5, -10.94, 8, 15, 0xffe58e, 0.29)
+    haze(s * 3.21, 2.89, -9.93, 7, 9, 0x6affb9, 0.19)
     for (const z of [-10.6, -4.6, 1.4, 7.4, 13.4]) haze(s * 10.35, 4.9, z, 7, 12, 0x55d79e, 0.21)
     haze(s * 3.12, 1.76, -7.65, 7.1, 5.86, 0x54c991, 0.18)
-    haze(s * 1.52, 7.12, -9.11, 5.9, 9.9, 0xffec91, 0.25)
-    const f = haze(s * 3.72, 3.79, -10.68, 0.54, 0.77, 0xffe3a0, 1)
-    f.material.map = flame
-    fire.push(f)
-    haze(s * 3.72, 3.55, -10.55, 4, 5, 0xff8927, 0.62)
-    haze(s * 3.72, 3.62, -10.42, 1.67, 1.86, 0xffb531, 0.74)
+    haze(s * 1.52, 7.12, -9.11, 5.9, 9.9, 0xffec91, 0.17)
+    haze(s * 3.38, 1.28, -6.32, 9, 4.4, 0x37ba78, 0.18)
+    haze(s * 1.92, 3.93, -9.48, 6.5, 11, 0xf4f6c3, 0.1)
+    haze(s * 0.072, 6.9, -9.81, 0.69, 9, 0xf6a741, 0.36)
   }
   const shafts = new T.Group()
   const ray = canvas(256, 512, (c) => {
@@ -128,9 +113,10 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
     c.fillRect(0, 0, 256, 512)
   })
   for (const [x, y, z, width, length] of [
-    [2.1, 5, -7, 3.7, 17],
-    [0.64, 5, -7, 1.3, 17],
-    [-2.4, 4, -6.9, 1.1, 15],
+    [3.85, 4.6, -7.36, 3.8, 14],
+    [3.42, 4.53, -7.48, 0.87, 14],
+    [4.71, 4.05, -7.42, 1.25, 14],
+    [1.32, 5.79, -7.74, 0.86, 12],
     [5.7, 4, -4, 2, 14],
     [6.8, 4, 2, 4, 15],
     [6.3, 5, 8, 3, 17],
@@ -142,14 +128,14 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
         color: 0xffe49b,
         side: T.DoubleSide,
         blending: T.AdditiveBlending,
-        opacity: 0.225,
+        opacity: 0.234,
         transparent: true,
         depthWrite: false,
         toneMapped: false,
       }),
     )
     a.position.set(x, y, z)
-    a.rotation.set(-0.33, -0.49, 0.83)
+    a.rotation.set(-0.34, -0.23, -0.84)
     shafts.add(a)
   }
   effects.add(shafts)
@@ -213,17 +199,14 @@ export function illuminate(scene: T.Scene, room: Room, m: Palette) {
       orbits.position.set(0, top + 2.21 + 0.065 * Math.sin(t * 1.6), dais.z + 0.44)
       orbits.rotation.set(t * 0.67, t * 0.91, t * 0.26)
       aura.material.opacity = bound ? 0.45 + 0.1 * Math.sin(t * 3) : power * 0.42
-      glow.intensity = power * (19 + Math.sin(t) * 4)
+      glow.intensity = power * (9 + Math.sin(t) * 4)
       m.energy.value = power
       sigil.visible = power > 0.01
       sigil.scale.setScalar(0.3 + power * (1.17 + 0.085 * Math.sin(t * 1.7)))
       dust.position.y = 0.23 * Math.sin(t * 0.36)
       dust.position.x = 0.15 * Math.cos(t * 0.48)
       key.intensity = 25 + 2 * Math.sin(t * 4)
-      fire.forEach((f, i) => {
-        f.scale.y = 0.78 + Math.sin(t * 11 + i) * 0.14 + Math.sin(t * 17 + i) * 0.11
-        f.position.y = 3.405 + f.scale.y * 0.48
-      })
+      m.seconds.value = t
     },
   }
 }

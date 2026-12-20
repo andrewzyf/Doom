@@ -4,6 +4,10 @@ An unofficial first-person exploration game inspired by the palace in *Avengers:
 
 ![The title screen rendered in the game](docs/title.jpg)
 
+**Start with Palace Tour.** Five eight-second camera moves show the approach, the throne, the mural, a close view of the masked procession and the full staircase. Watch the figures bow as you pass. Use the arrows to change views, pause to inspect the details, or choose **Explore here** to walk from the current stop. With Reduce Motion on, the tour opens paused. After the final view, press Play to start over.
+
+[Approach](docs/royal-approach.jpg) · [Throne](docs/royal-hall.jpg) · [Mural landing](docs/royal-gallery.jpg) · [Procession](docs/royal-procession.jpg) · [Grand Staircase](docs/royal-stair.jpg)
+
 **Take the throne.** Face the chair from the front steps and choose **Take the throne**. Watch Doom walk the last steps, turn and sit. Stay as long as you like. **Stand up** returns you to your previous viewpoint. For the oath, awaken the floor seal in the center of the hall before sitting. You can also sit without completing it.
 
 **Use the gauntlets.** Tap **Channel** to raise your right hand and release a luminous sigil. This gesture is cosmetic. To operate a device, approach it, look at it and use the contextual prompt. The left hand reaches out as the device responds. There is no combat.
@@ -14,11 +18,9 @@ An unofficial first-person exploration game inspired by the palace in *Avengers:
 
 The **Travel** menu lists the rooms adjoining your current location. All routes can be walked both ways. Try opening the star atlas on the library desk, igniting the core in the laboratory, then turning the orrery outside. In the gallery, face the painting from the inlaid circle and tap **Trace the gilded arc**. All discoveries are optional and fictional.
 
-[Stairs](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Library](docs/library.jpg) · [Laboratory](docs/lab.jpg) · [Travel menu](docs/travel.jpg)
+[Stairs in first person](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Library](docs/library.jpg) · [Laboratory](docs/lab.jpg) · [Travel menu](docs/travel.jpg)
 
-[Gallery](docs/gallery.jpg) · [Mural](docs/mural.jpg) · [Return view](docs/gallery-return.jpg) · [Evidence](REFERENCE.md) · [Expansion plan](PALACE_PLAN.md)
-
-[Hall](docs/hall.jpg) · [Throne detail](docs/throne.jpg) · [Landscape touch controls](docs/touch.jpg)
+[Mural detail](docs/mural.jpg) · [Evidence](REFERENCE.md) · [Expansion plan](PALACE_PLAN.md)
 
 ## Play
 
@@ -26,6 +28,7 @@ Use a recent WebGL 2 browser. On iPad, open the personal Cloud preview in Safari
 
 | Action | Touch | Desktop |
 | --- | --- | --- |
+| Tour | Palace Tour on the title screen, then use the on-screen controls | Left and right arrows to change view, Escape to leave |
 | Walk, sidestep, back up | Drag the left stick | WASD or arrows |
 | Look | Drag on the right while moving | Move the mouse, or drag if mouse capture is unavailable |
 | Sprint | Hold the runner | Hold Shift |
@@ -63,11 +66,11 @@ Select **Settings → Show FPS** for a reading averaged over at least three seco
 
 | Preset | Maximum pixels before adaptation | Rendering |
 | --- | ---: | --- |
-| Low | 0.57 million | Simplified lighting, no shadow map, planar reflection, shafts or fine column fillets, fewer particles |
-| Medium (default) | 1.13 million | Physically based finishes, 1024² cached shadows, 320 px floor reflection, light shafts |
-| High | 2.75 million | 2048² cached shadows, 720 px reflection, higher display scale and particle budget |
+| Low | 0.57 million | Simplified lighting and fewer particles. Skips shadow maps, planar reflections, glow passes, shafts and fine column fillets |
+| Medium (default) | 1.13 million | Physically based finishes, 1024² cached shadows, 320 px floor reflection, light shafts and soft glow |
+| High | 2.75 million | 2048² cached shadows, 720 px reflection, finer glow, higher display scale and particle budget |
 
-During play, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. All rooms stay in memory. The renderer checks doorways and sightlines before drawing other rooms, and skips distant book spines. The court and elevated terrace share one panorama. There is no full-screen bloom, real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
+During play and moving tour shots, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. All rooms stay in memory. The renderer checks doorways and sightlines before drawing other rooms, and skips distant book spines. The court and elevated terrace share one panorama. Medium and High diffuse bright highlights at three reduced resolutions and composite them before drawing the hands. This adds four draw calls. The seal’s green highlights are shaded on the existing stone. There is no real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
 
 ## Player animation
 
@@ -79,7 +82,8 @@ First-person hands use two additional draw calls. The sigil adds one during rele
 
 TypeScript, Three.js, WebGL 2, Vite, HTML/CSS and the Web Audio API. No physics engine or asset server is required.
 
-- `src/main.ts` coordinates startup, play, pause, visibility and recovery.
+- `src/main.ts` coordinates startup, play, the tour, pause, visibility and recovery. `src/game/tour.ts` pairs each camera move with a walking position. The tour plays in the live scene without loading video.
+- `src/world/procession.ts` builds one indexed costume mesh for 24 instances. The vertex shader bends the figures toward the approaching player. `lancet.ts` shapes the pointed glazing and animated fire. `src/render/caustics.ts` and `diffusion.ts` handle reflected light patterns and soft highlights.
 - `src/game/performance.ts` owns gesture timing and exclusive throne phases. `src/character/hands.ts`, `gauntlet.ts` and `sigil.ts` draw the first-person layer. `audience.ts` stages the camera and body. `armour.ts`, `regalia.ts` and `rig.ts` build the jointed costume. Replace these renderers independently of player collision and discovery state.
 - `src/world/room.ts` owns room data, spawn, collision, elevations, exits, lighting, ambience and interactive targets. `hall.ts`, `floor.ts` and `throne.ts` build it from reusable parts.
 - `src/render/` handles material shaders, procedural textures, instancing, lighting, camera, quality, disposal and an optional lazy glTF/GLB loader. The architecture is procedural. The gallery uses one locally packaged painting.

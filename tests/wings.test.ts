@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { Player, tuning } from '../src/game/player'
 import { rooms, roomAt } from '../src/world/palace'
-import { flight, lower, stair, acrossX } from '../src/world/layout'
+import { flight, lower, stair, acrossX, procession } from '../src/world/layout'
 import { upper, gallery } from '../src/world/galleryRoom'
 import { steps } from '../src/world/ceremonial'
 import { Kit } from '../src/render/kit'
@@ -124,7 +124,14 @@ test('principal furnishings, terrace rails and court instrument stop a sprint', 
     ['lab', 8.6, 66, 0, -1, 64.55],
     ['court', 26.6, 77, 0, 1, 78.37],
     ['terrace', 40.6, 73, 0, 1, 75.68],
-    ['stair', 26.6, 44, 1, 0, 34.17],
+    [
+      'stair',
+      flight.x,
+      44,
+      1,
+      0,
+      flight.x + procession.offset - procession.width / 2 - tuning.radius,
+    ],
   ] as const) {
     const p = new Player(rooms.get(room)!)
     p.x = x

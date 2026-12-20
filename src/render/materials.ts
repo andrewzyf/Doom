@@ -1,3 +1,4 @@
+import { caustics } from './caustics'
 import { galleryWash } from './galleryLight'
 import * as T from 'three'
 import { canvas, glass, random } from './glass'
@@ -46,6 +47,7 @@ export function palette() {
   const mirror = { value: null as T.Texture | null },
     matrix = { value: new T.Matrix4() },
     reflect = { value: 0 },
+    seconds = { value: 0 },
     energy = { value: 0 }
   function surface(color: number, roughness: number, metalness: number, floor = false) {
     const m = new T.MeshStandardMaterial({ color, metalness, roughness })
@@ -53,10 +55,12 @@ export function palette() {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {
         uGrain: { value: noise },
+        windowPattern: { value: jewel.map },
         uMirror: mirror,
         uVP: matrix,
         uReflection: reflect,
         uEnergy: energy,
+        seconds,
       })
       s.vertexShader =
         'varying vec3 vRoom;\n' +
@@ -76,6 +80,7 @@ export function palette() {
         uniform mat4 uVP;
         uniform float uReflection, uEnergy;
         ${galleryWash}
+        ${caustics}
       ` +
         s.fragmentShader
           .replace(
@@ -117,10 +122,11 @@ export function palette() {
         float backWash=exp(-.08*abs(p.z+10.)-.16*ap.x);
         float glow=exp(-.6*length(vec3(ap.x-5.35,p.y-2.1,min(abs(p.z+5.35),abs(p.z-6.85)))));
         glow+=exp(-.68*length(ap-vec3(3.8,1.2,13.5)));
-        glow+=.65*exp(-.55*length(ap-vec3(3.72,3.25,-10.9)));
+
         float wall=exp(-.45*abs(ap.x-10.8))*smoothstep(0.,2.,p.y);
         outgoingLight+=diffuseColor.rgb*(vec3(1.,.46,.115)*glow*.93+vec3(.15,.44,.3)*wall);
         outgoingLight*=occlusion*(.46+.3*backWash);
+        outgoingLight=throneWash(p,outgoingLight);
         float recess=length(vec2(ap.x,ap.z+9.72));
         float foot=length(vec2(max(0.,ap.x-.82),max(0.,abs(ap.z+9.6)-.4)));
         if(p.y<1.45){
@@ -136,10 +142,8 @@ export function palette() {
         vec2 distort=(grain.rb+fleck.rb-1.)*vec2(.003,.014);
         vec3 reflected=texture2D(uMirror,clamp(st+distort,.002,.998)).rgb;
         float grazing=1.-abs(normalize(cameraPosition-p).y);
-        outgoingLight+=reflected*uReflection*(.095+.58*pow(grazing,3.))*(.9+patina);
-        float d=length(p.xz);
-        float ripple=pow(max(0.,sin(d*6.8+grain.r*4.)*.5+.5),4.)*(1.-smoothstep(3.,4.,d));
-        outgoingLight+=vec3(.12,.75,.28)*ripple*(.055+.54*uEnergy)*fleck.r;
+        outgoingLight+=reflected*uReflection*(.083+.43*pow(grazing,3.))*(.9+patina);
+        outgoingLight+=sealLight(p.xz,grain,fleck,uEnergy);
         `
             : ''
         }
@@ -170,7 +174,14 @@ export function palette() {
     c.fillRect(0, 0, 128, 128)
   })
   const solid = (color: number) => new T.MeshBasicMaterial({ color, toneMapped: false })
+  const jewel = pane(true, false, 0.89)
+  const crown = jewel.clone(),
+    verde = jewel.clone()
+  crown.color.setRGB(1.86, 1.32, 0.38)
+  verde.color.setRGB(0.62, 1.21, 0.72)
   return {
+    crown,
+    verde,
     oak: surface(0x60341f, 0.47, 0.09),
     wine: surface(0x772532, 0.75, 0.08),
     linen: surface(0xd8c197, 0.87, 0.02),
@@ -184,20 +195,21 @@ export function palette() {
     bronze: surface(0x795e39, 0.39, 0.73),
     gold: surface(0xc79c56, 0.29, 0.77),
     bright: surface(0xffd590, 0.27, 0.64),
-    floor: surface(0x28312f, 0.37, 0.22, true),
-    inset: surface(0x162324, 0.36, 0.26, true),
+    floor: surface(0x202c2b, 0.34, 0.22, true),
+    inset: surface(0x112220, 0.34, 0.26, true),
     amber: solid(0xffbc50),
     lamp: solid(0xffedac),
     green: solid(0x70e6ad),
-    main: pane(false, false, 1.36),
-    side: pane(false, true, 0.65),
-    jewel: pane(true, false, 1.23),
+    main: pane(false, false, 1.08),
+    side: pane(false, true, 0.59),
+    jewel,
     glow,
     noise,
     reflect,
     mirror,
     matrix,
     energy,
+    seconds,
   }
 }
 export type Palette = ReturnType<typeof palette>

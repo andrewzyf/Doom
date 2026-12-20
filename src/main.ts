@@ -1,8 +1,9 @@
+import { Tour } from './game/tour'
 import './style.css'
 import { SRGBColorSpace, TextureLoader } from 'three'
 import { View } from './render/view'
 import { hall } from './world/room'
-import { Player } from './game/player'
+import { Player, tuning } from './game/player'
 import { Input } from './game/input'
 import { Sound } from './game/audio'
 import { settings, story, save } from './game/save'
@@ -59,7 +60,7 @@ async function start() {
   art.anisotropy = 4
   const view = new View(canvas, art)
   const state = view.performance
-  let mode: 'menu' | 'playing' | 'paused' = 'menu',
+  let mode: 'menu' | 'playing' | 'paused' | 'tour' = 'menu',
     previous = 0,
     quality = settings.quality
   let t = 0,
@@ -68,7 +69,95 @@ async function start() {
     noticeUntil = 0,
     lastPrompt = '',
     needsRedraw = true
+  const tour = new Tour()
+  const tourUI = el('tour'),
+    tourToggle = el('toggleTour'),
+    timeline = el('played')
+  function showShot() {
+    const {
+      room,
+      name,
+      entry: [x, z, yaw, pitch],
+    } = tour.shot
+    resetLocation(room)
+    Object.assign(player, { x, z, yaw, pitch, y: room.ground(x, z) })
+    player.eye = player.y + tuning.height
+    if (tour.playing) sound.bell(tour.shot.bell)
+    el('shot').textContent = name
+    needsRedraw = true
+  }
+  function updateToggle() {
+    tourToggle.setAttribute('aria-label', tour.playing ? 'Pause tour' : 'Play tour')
+    tourToggle.firstElementChild!.toggleAttribute('hidden', !tour.playing)
+    tourToggle.lastElementChild!.toggleAttribute('hidden', tour.playing)
+    needsRedraw = true
+  }
+  function closeTour() {
+    tourUI.hidden = true
+    document.body.classList.remove('touring')
+    tour.playing = false
+    veil.style.opacity = '0'
+    needsRedraw = true
+  }
+  el('tourOpen').onclick = () => {
+    sound.start()
+    mode = 'tour'
+    previous = performance.now()
+    tour.playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    tour.select(0)
+    document.body.classList.add('touring')
+    el('menu').hidden = el('tourOpen').hidden = el('audio').hidden = true
+    tourUI.hidden = false
+    showShot()
+    updateToggle()
+  }
+  el('tourExit').onclick = () => {
+    closeTour()
+    resetLocation()
+    mode = 'menu'
+    menu(false)
+    sound.suspend()
+  }
+  el('tourPlay').onclick = () => {
+    closeTour()
+    enter()
+    notice.textContent = player.room.name
+    noticeUntil = t + 2.5
+  }
+  for (const [name, dir] of [
+    ['prevShot', -1],
+    ['nextShot', 1],
+  ] as const) {
+    el(name).onclick = () => {
+      tour.select(tour.index + dir)
+      showShot()
+    }
+  }
+  tourToggle.onclick = () => {
+    if (!tour.playing && tour.progress >= 1) {
+      tour.playing = true
+      tour.select(0)
+      showShot()
+    } else tour.playing = !tour.playing
+    if (tour.playing) {
+      previous = performance.now()
+      sound.start()
+    }
+    updateToggle()
+  }
+  window.addEventListener('keydown', (e) => {
+    if (mode !== 'tour' || e.repeat) return
+    if (e.code === 'Escape') el('tourExit').click()
+    if (e.code === 'ArrowLeft') el('prevShot').click()
+    if (e.code === 'ArrowRight') el('nextShot').click()
+  })
   function pause() {
+    if (mode === 'tour') {
+      tour.playing = false
+      updateToggle()
+      sound.suspend()
+      return
+    }
     if (mode !== 'playing') return
     mode = 'paused'
     input.active = false
@@ -224,7 +313,10 @@ async function start() {
     if (failed) return
     if (
       !document.hidden &&
-      (needsRedraw || mode === 'playing' || (mode === 'menu' && now - previous >= 65))
+      (needsRedraw ||
+        mode === 'playing' ||
+        (mode === 'tour' && tour.playing) ||
+        (mode === 'menu' && now - previous >= 65))
     ) {
       const elapsed = previous ? (now - previous) * 0.001 : 0
       previous = now
@@ -254,7 +346,17 @@ async function start() {
         if (t > noticeUntil && notice.textContent) notice.textContent = ''
         pulse = Math.max(0, pulse - dt * 0.29)
       }
-      view.compose(player, mode === 'menu', t, muralPulse)
+      if (mode === 'tour') {
+        const shot = tour.index
+        const moving = tour.playing
+        tour.advance(dt)
+        if (tour.index !== shot) showShot()
+        if (moving !== tour.playing) updateToggle()
+        if (moving) view.adapt(elapsed)
+        veil.style.opacity = String(tour.fade)
+        timeline.style.transform = 'scaleX(' + tour.progress + ')'
+      }
+      view.compose(player, mode === 'menu', t, muralPulse, mode === 'tour' ? tour : undefined)
       view.light.tick(
         t,
         Math.max(pulse, story.awakened ? 0.86 : story.resonant ? 0.39 : 0),

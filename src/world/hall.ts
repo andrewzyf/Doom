@@ -11,44 +11,57 @@ function sanctuary(m: Palette) {
   for (const s of sides) {
     // Backlit bays and the narrow, raised tracery strips on the forward piers.
     for (const [x, w, h] of [
-      [1.57, 2.99, 13.76],
-      [4.51, 2.7, 11.54],
-      [8.37, 1.76, 10.42],
+      [1.62, 3.17, 14.88],
+      [4.64, 2.85, 12.54],
+      [8.37, 0.67, 10.42],
     ]) {
       const z = -13.42
-      k.plane(x < 5 ? m.main : m.side, x * s, h * 0.5, z, w, h)
+      k.plane(x < 5 ? m.main : m.jewel, x * s, h * 0.5, z, w, h)
       for (const side of sides) {
         k.box(m.iron, (x + (side * w) / 2) * s, h / 2, z + 0.094, 0.145, h, 0.28)
         k.box(m.bronze, (x + side * (w / 2 + 0.08)) * s, h / 2, z + 0.21, 0.035, h, 0.105)
       }
-      for (let j = 1; j < 5; j++) k.box(m.iron, s * x, (h * j) / 5, z + 0.03, w, 0.053, 0.078)
-      k.box(m.iron, s * x, h * 0.49, z + 0.04, 0.053, h, 0.086)
-      for (const a of sides)
+      for (const f of [0.172, 0.373, 0.487, 0.76])
+        k.box(m.iron, s * x, f * h, z + 0.03, w, 0.064, 0.08)
+      // Short bevels spring into the inner vertical mullions.
+      for (const sign of sides) {
+        const foot = s * x + sign * w * 0.33
+        k.box(m.iron, foot, 1.36, z + 0.091, 0.102, 2.72, 0.13)
         k.line(
           m.iron,
-          [x * s, h - 3, z + 0.107],
-          [(x + (a * w) / 2) * s, h - 5, z + 0.107],
+          [foot, 2.72, z + 0.091],
+          [s * x + sign * w * 0.2, 3.16, z + 0.091],
+          0.098,
           0.13,
-          0.11,
         )
+        k.box(m.iron, s * x + sign * w * 0.2, 4.21, z + 0.091, 0.1, 2.16, 0.13)
+        k.line(
+          m.iron,
+          [s * x + sign * w * 0.2, 5.28, z + 0.091],
+          [foot, 5.83, z + 0.091],
+          0.098,
+          0.13,
+        )
+        k.box(m.iron, foot, (h + 5.83) * 0.5, z + 0.091, 0.102, h - 5.83, 0.13)
+      }
     }
     const zone = polygon(
       [
         [0, 0],
-        [0.3, 0],
-        [2.58, 5.6],
-        [2.58, 14],
+        [0.59, 0],
+        [2.85, 4.62],
+        [2.85, 14],
         [0, 14],
       ].map(([x, y]) => [s * x, y]),
       1.25,
       0.038,
     )
-    k.place(zone, m.black, s * 3.68, 2, -12.05)
+    k.place(zone, m.black, s * 3.68, 2, -12.1)
     for (let i = 0; i < 4; i++)
       k.line(
-        i === 0 ? m.gold : m.iron,
-        [s * (3.85 + i * 0.14), 2.2, -11.38],
-        [s * (6.25 + i * 0.14), 8.22, -11.38],
+        i === 0 ? m.bronze : m.iron,
+        [s * (4.27 + i * 0.075), 2.06, -11.393],
+        [s * (6.53 + i * 0.075), 6.69, -11.393],
         0.063,
         0.08,
       )
@@ -66,7 +79,10 @@ function sanctuary(m: Palette) {
         k.plane(m.jewel, x * s, 1.2 + (h * (j + 0.5)) / 3, z + 0.62, 0.62, h / 3)
       for (let j = 0; j <= 3; j++)
         k.box(m.bronze, x * s, 1.2 + (h * j) / 3, z + 0.663, 0.82, 0.076, 0.15)
-      k.box(m.stone, s * x, 0.72, z, 1.29, 1.44, 1.43)
+      if (x === 3.72) {
+        k.box(m.iron, s * x, 1.16, z + 0.22, 1.25, 2.32, 1.94)
+        k.box(m.bronze, s * x, 2.29, z + 0.22, 1.28, 0.072, 1.96)
+      } else k.box(m.stone, s * x, 0.72, z, 1.29, 1.44, 1.43)
       k.box(m.bronze, s * x, 1.45, z, 1.31, 0.09, 1.45)
     }
   }
@@ -208,7 +224,7 @@ export function standingLamps(m: Palette, positions: number[][], level: (z: numb
         [0.062, 0.41, 0.124, 0.45, m.iron],
         [0.148, 0.32, 0.055, 0.37, m.gold],
         [0.235, 0.14, 0.142, 0.32, m.bronze],
-        [1.08, 0.084, 1.67, 0.126, m.iron],
+        [1.08, 0.059, 1.67, 0.091, m.iron],
         [1.875, 0.37, 0.19, 0.129, m.bronze],
         [1.992, 0.47, 0.075, 0.386, m.gold],
         [2.095, 0.475, 0.18, 0.43, m.lamp],
@@ -222,8 +238,25 @@ export function standingLamps(m: Palette, positions: number[][], level: (z: numb
         k.line(
           m.bronze,
           [x + 0.199 * dx, base + 0.185, z + 0.199 * dz],
-          [x + 0.309 * dx, base + 1.971, z + 0.309 * dz],
+          [x + 0.316 * dx, base + 1.971, z + 0.316 * dz],
           0.036,
+        )
+        const nx = Math.sin(a + 0.24),
+          nz = Math.cos(a + 0.24)
+        for (const dir of sides) {
+          const edge = a + dir * 0.39
+          k.line(
+            m.bronze,
+            [x + 0.283 * dx, base + 1.44, z + 0.283 * dz],
+            [x + 0.349 * Math.sin(edge), base + 1.93, z + 0.349 * Math.cos(edge)],
+            0.026,
+          )
+        }
+        k.line(
+          m.iron,
+          [x + 0.439 * dx, base + 2, z + 0.439 * dz],
+          [x + 0.488 * nx, base + 2.141, z + 0.488 * nz],
+          0.019,
         )
         k.line(
           m.bronze,
@@ -233,17 +266,6 @@ export function standingLamps(m: Palette, positions: number[][], level: (z: numb
         )
       }
     }
-  return k.finish()
-}
-function bowls(m: Palette) {
-  const k = new Kit()
-  for (const s of sides) {
-    const x = 3.72 * s
-    k.cyl(m.iron, x, 1.63, -10.68, 0.164, 3.26, 0.242)
-    k.cyl(m.bronze, x, 3.22, -10.68, 0.492, 0.35, 0.135)
-    k.cyl(m.gold, x, 3.405, -10.68, 0.515, 0.08)
-    k.cyl(m.amber, x, 3.46, -10.68, 0.442, 0.038)
-  }
   return k.finish()
 }
 export function architecture(m: Palette) {
@@ -258,7 +280,6 @@ export function architecture(m: Palette) {
     walls(m),
     sanctuary(m),
     throne(m),
-    bowls(m),
     standingLamps(m, lamps, (z) => (z > 10 ? -0.9 : 0)),
   )
   return { room, paving, fillets }

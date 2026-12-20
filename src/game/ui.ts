@@ -11,6 +11,9 @@ const icons = {
   controls:
     '<path d="M7 6h10q3 0 4 5l1 5q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-5q1-5 4-5Z"/><path d="M5 11h5m-2.5-2.5v5m7-2h2m0-2h2"/>',
   credits: '<path d="M5 3h14v18l-7-4-7 4Zm3 0V1m8 2V1M2 3h20M12 6l2.6 4-2.6 4-2.6-4Z"/>',
+  start: '<path d="M7 4l12 8-12 8Z" fill="currentColor" stroke-width="1"/>',
+  prev: '<path d="M15 4l-8 8 8 8"/>',
+  next: '<path d="M9 4l8 8-8 8"/>',
   pause: '<path d="M9 6v12m6-12v12" stroke-width="2.7"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3Zm12.5-.5a5 5 0 0 1 0 7M18 5a9 9 0 0 1 0 14"/>',
   mute: '<path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6"/>',
@@ -51,6 +54,20 @@ export function interfaceHTML(current: () => Room, travel: (r: Room) => void) {
     <nav>${option('travel')}${option('settings')}${option('controls')}${option('credits')}${option('return', 'Return to gate')}${option('exit', 'Main menu')}</nav>
   </main>
   <button class="circle" id="audio" aria-label="Mute">${icon('sound')}</button>
+  <button id="tourOpen">${icon('start')}Palace Tour</button>
+  <section id="tour" hidden aria-label="Palace tour">
+    <button id="tourExit" class="circle" aria-label="End tour">${icon('close')}</button>
+    <div id="tourBar">
+      <div id="shot" aria-live="polite"></div>
+      <div class="tourKeys">
+        <button id="prevShot" aria-label="Previous view">${icon('prev')}</button>
+        <button id="toggleTour"><span>${icon('pause')}</span><span>${icon('start')}</span></button>
+        <button id="nextShot" aria-label="Next view">${icon('next')}</button>
+        <button id="tourPlay">Explore here</button>
+      </div>
+      <div id="timeline"><div id="played"></div></div>
+    </div>
+  </section>
   <section id="hud" hidden>
     <div id="stage"><div id="stick"><span id="knob"></span></div><button id="run" class="circle" aria-label="Hold to sprint">${icon('run')}</button></div>
     <button id="channel" aria-keyshortcuts="F">${icon('channel')}<kbd>F</kbd>Channel</button>
@@ -114,6 +131,7 @@ export function refresh() {
   document.body.style.setProperty('--left', settings.left * 3 + 'vw')
 }
 export function menu(paused: boolean) {
+  el('tourOpen').hidden = paused
   el('hud').hidden = true
   el('menu').hidden = el('audio').hidden = false
   document.body.classList.toggle('paused', paused)
@@ -124,6 +142,7 @@ export function menu(paused: boolean) {
   el('enter').innerHTML = frame(paused ? 'Resume' : 'Enter Palace')
 }
 export function play() {
+  el('tourOpen').hidden = true
   el('hud').hidden = false
   el('audio').hidden = el('menu').hidden = true
   document.body.classList.add('playing')

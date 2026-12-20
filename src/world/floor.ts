@@ -126,13 +126,23 @@ export function steps(m: Pick<Palette, 'black' | 'stone' | 'bronze' | 'gold'>) {
   const base = landingY
   const start = gate.z + (gate.steps - 1) * gate.run + edge
   k.box(m.black, 0, base - 0.08, (start + passage.end) / 2, 22, 0.16, passage.end - start)
-  for (let i = -3; i <= 3; i++)
-    for (let j = -1; j <= 0; j++) {
-      const x = i * 3.5,
-        z = j * 3.5 + 14.7
-      k.box(m.stone, x, base + 0.001, z, 2.33, 0.009, 2.33, rad * 45)
-      k.box(m.bronze, x, base - 0.005, z, 2.44, 0.015, 2.44, rad * 45)
-      k.box(m.gold, x, base + 0.008, z, 0.24, 0.012, 0.24, rad * 45)
+  // Cream and black lozenges of the outer landing. A single course fits
+  // entirely between the bottom riser and the gallery threshold.
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 3.22,
+      z = 14.92
+    k.box(m.bronze, x, base + 0.001, z, 2.235, 0.006, 2.235, rad * 45)
+    k.box(i % 2 ? m.stone : m.black, x, base + 0.004, z, 2.125, 0.008, 2.125, rad * 45)
+    if (!i) {
+      k.box(m.gold, x, base + 0.008, z, 1.54, 0.008, 1.54, rad * 45)
+      k.box(m.black, x, base + 0.012, z, 1.47, 0.008, 1.47, rad * 45)
     }
+    for (const a of sides) {
+      const w = (i + 0.5) * 3.22
+      if (Math.abs(w) > 10.5) continue
+      k.box(m.bronze, w, base + 0.001, z + a * 1.61, 2.18, 0.007, 2.18, rad * 45)
+      k.box(m.stone, w, base + 0.004, z + a * 1.61, 2.093, 0.009, 2.093, rad * 45)
+    }
+  }
   return k.finish()
 }

@@ -1,5 +1,6 @@
 // Analytic light pools and glass spill shared by the Low and PBR shaders.
 export const wingWash = `
+uniform sampler2D windowPattern;
 vec3 wingWash(vec3 p, vec3 albedo, vec3 incoming) {
     if(p.z>=67.86){
       float basin=exp(-.32*abs(length(p.xz-vec2(26.6,82.))-2.72));
@@ -29,6 +30,20 @@ vec3 wingWash(vec3 p, vec3 albedo, vec3 incoming) {
     vec3 d=vec3(abs(p.x-26.6),p.y,p.z-30.);
     vec3 flame=vec3(d.x-3.65,p.y-3.75,d.z-3.1);
     float axial=exp(-.26*d.x-.13*abs(d.z));
+    if (p.x>15.6 && p.x<37.6 && p.z<56.) {
+      // Project linked settings obliquely, breaking over the vertical risers.
+      vec2 st=vec2((p.x-26.6)*.36+p.z*.102, .114*p.z+.019*p.y);
+      vec3 prism=texture2D(windowPattern,abs(fract(st*.5)*2.-1.)).rgb;
+      float penumbra=smoothstep(-.54,.84,cos(st.x*2.36-st.y*6.28));
+      float pool=exp(-.13*abs(p.z-44.)-.183*d.x);
+      float edge=1.-.71*smoothstep(4.,7.,d.x);
+      float warm=4.4/(1.+.83*dot(flame,flame));
+      float elev=exp(-.73*abs(d.x-9.42)-.56*abs(mod(d.z+1.,6.)-3.));
+      vec3 sun=vec3(1.,.67,.32)*(.12+prism.r*1.55+prism.g*.77)*pool*penumbra;
+      return incoming*.26 + albedo*(vec3(.06,.13,.088)+sun*edge+
+        vec3(.13,.44,.21)*elev+vec3(.32,.89,.54)*axial+vec3(1.,.36,.044)*warm)
+        +vec3(.016,.07,.038)*axial;
+    }
     float stripe=pow(.5+.5*sin(p.x*3.8+p.z*.83),3.);
     float side=exp(-.43*abs(d.x-9.)-.6*abs(mod(d.z+1.,6.)-3.));
     vec3 light=vec3(.13,.24,.18)+vec3(.42,.93,.54)*side
