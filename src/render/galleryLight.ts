@@ -21,12 +21,12 @@ vec3 galleryWash(vec3 p, vec3 albedo, vec3 incoming) {
   vec2 pool=vec2((p.x+4.9)*.7,q.z*.51);
   float painting=exp(-dot(pool,pool))*(1.-smoothstep(.2,2.3,q.y));
   vec3 gold = vec3(1.,.37,.126);
-  vec3 wash = gold*(lamp*5.4+painting*1.68)
+  vec3 wash = gold*(lamp*4.6+painting*2.13)
     + vec3(1.,.88,.38)*sun*beam*1.55
     + vec3(.07,.39,.26)*exp(-.51*abs(p.x-6.)-.35*abs(q.z));
   float shade=mix(.46,1.,smoothstep(0.,1.6,edge+max(0.,q.y)));
   shade*=mix(.28,1.,smoothstep(.38,.83,length(toLamp.xz)+max(0.,q.y)) );
-  return shade*(incoming*.29 + albedo*(.045+wash));
+  return shade*(incoming*.196 + albedo*(.045+wash));
 }
 `
 
@@ -65,7 +65,7 @@ export function galleryLight(m: Palette) {
       glow(s * 4.81, base + 2.1, z, 3.9, 4.1, 0xff8432, 0.42)
       glow(s * 4.81, base + 2.1, z, 1.58, 1.46, 0xffbf62, 0.71)
     }
-    glow(s * 1.02, 5.91, windowZ - 0.72, 9, 17, 0xffe688, 0.77)
+    glow(s * 1.02, 5.91, windowZ - 0.72, 9, 17, 0xffe688, 0.57)
     glow(s * 2, 1.37, windowZ - 1.33, 9.12, 9.84, 0x86ffc6, 0.28)
   }
   glow(0, 5, 34.28, 7, 6, 0xffb742, 0.32)
@@ -94,13 +94,13 @@ export function galleryLight(m: Palette) {
   })
   const veil = new T.MeshBasicMaterial({
     map: ray,
-    color: 0xffdf79,
+    color: 0xffce61,
     transparent: true,
     blending: T.AdditiveBlending,
     depthWrite: false,
     side: T.DoubleSide,
     toneMapped: false,
-    opacity: 0.29,
+    opacity: 0.34,
   })
   for (const [x, y, z, w] of [
     [-1, 3.85, 32.8, 4.1],

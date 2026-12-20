@@ -2,6 +2,7 @@ import { gallery, upper } from './galleryRoom'
 import type { Room } from './room'
 
 export const flight = { x: 26.6, start: 39, count: 24, run: 0.42, rise: 0.18 }
+export const procession = { offset: 7.26, width: 1.31, rows: flight.count / 2 }
 export const lower = upper - flight.count * flight.rise
 export const stairHeight = (step: number) => upper - step * flight.rise
 export type Edge = keyof Room['bounds']
@@ -68,6 +69,13 @@ export const piers = [32, 38, 44, 50, 55]
 for (const s of [-1, 1]) {
   block(stair, flight.x + s * 3.65, 33.1, 1.15)
   for (const z of piers) block(stair, flight.x + s * 9.67, z, 1.85)
+  block(
+    stair,
+    flight.x + s * procession.offset,
+    flight.start + (flight.count * flight.run) / 2,
+    procession.width,
+    flight.count * flight.run,
+  )
   block(stair, flight.x + s * 8.45, 44, 1.12, 11.6)
 }
 

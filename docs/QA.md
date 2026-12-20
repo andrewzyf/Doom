@@ -1,6 +1,20 @@
 # Palace checks
 
-## Playing as Doctor Doom
+## Architectural revision and Palace Tour
+
+[Approach](royal-approach.jpg) · [Throne](royal-hall.jpg) · [Gallery](royal-gallery.jpg) · [Procession](royal-procession.jpg) · [Staircase](royal-stair.jpg)
+
+**Build.** All 24 automated tests passed. TypeScript and the Vite production build passed. The main JS file measures 673.56 kB minified and 190.81 kB gzip. Vite still reports its chunk size advisory. The five images above are screenshots from the static build in WebKit at 1180 × 820 with a 1× backing buffer, Medium and Reduce Motion. They are outside the shipped game.
+
+**Geometry.** A new test casts 1,287 rays over the entrance landing. It checks the separation of the inlays down to the slab, including all five layers of the central diamond. The seal uses the existing floor shader. Changes in lens as well as camera position invalidate the cached reflection. Walkable handoffs, lens transforms, manual wrapping, final hold, all 24 attendant placements and sprint collisions against both plinths passed. The full ranks share one instanced mesh. The color pass on Medium and High uses one framebuffer copy, three smaller filter draws and one composite. Low skips them.
+
+**Browser checks.** I used the served production files in Linux WebKit. At 1180 × 820, I opened each view with touch input, checked control size and separation, entered first person from the stair and the throne view, and returned to the title. At 820 × 1180 I checked the portrait framing, reversed through the views, toggled playback, entered the gallery and tested End tour. With a controlled frame clock at 1024 × 768 and reduced drawing resolution, I ran the five moves in order, checked the final hold, replayed and walked from each of the five starting points. I then visited all 12 areas, traversed the Grand Staircase both ways and operated the seal, lab and courtyard devices. I took the throne, paused, resumed, stood up and cast again on Low, Medium and High. A separate tablet capture included standing up and casting in portrait.
+
+**Touch.** Chromium used emulated touch at 1180 × 820 with a reduced drawing buffer. I entered the gallery from the tour, used simultaneous stick and look input, traced the gilded arc, saw the eleven-star message and verified the saved discovery. I also entered beside the procession, used Channel and paused and resumed. An earlier run during this revision used the stick, look, sprint and Channel together through the gate and tested cancellation and the lab prompt. No console, page or asset errors appeared in the completed runs.
+
+**On an iPad.** Start on Medium. Let Palace Tour finish, then choose Explore here. Walk up beside the left row, turn back, and check how the figures bow. Visit the throne view, inspect the seal at a shallow angle and take the throne. Check performance with Show FPS before switching to High. These Linux software-rendering tests do not measure physical iPad speed, thermal limits, touch latency or audible balance. I verified that local and network copies of the preview HTML, JavaScript, CSS and painting match the build and that the anonymous external request returned HTTP 401.
+
+## Previous release · playing as Doctor Doom
 
 [First person](touch.jpg) · [Channel](channel.jpg) · [Seal gesture](reach.jpg) · [Approach](approach.jpg) · [Seated](seated.jpg)
 

@@ -1,3 +1,4 @@
+import { caustics } from './caustics'
 import { galleryWash } from './galleryLight'
 import * as T from 'three'
 import type { Palette } from './materials'
@@ -16,7 +17,9 @@ export function economy(root: T.Object3D, palette: Palette) {
     basic.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {
         grain: { value: palette.noise },
+        windowPattern: { value: palette.jewel.map },
         charge: palette.energy,
+        seconds: palette.seconds,
         metal: { value: mat.metalness },
       })
       s.vertexShader =
@@ -37,6 +40,7 @@ export function economy(root: T.Object3D, palette: Palette) {
       s.fragmentShader =
         'varying vec3 roomP, roomN; uniform sampler2D grain; uniform float metal,charge;\n' +
         galleryWash +
+        caustics +
         s.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
@@ -52,6 +56,13 @@ export function economy(root: T.Object3D, palette: Palette) {
           (.32+vec3(.68,.6,.46)*lambert+vec3(.85,.48,.17)*pool+spec*1.6)
           + vec3(.02,.21,.12)*charge/(1.+.28*dot(p,p));
         if(roomP.z>galleryStart) outgoingLight=galleryWash(roomP,diffuseColor.rgb,outgoingLight*1.6);
+        else {
+          outgoingLight=throneWash(roomP,outgoingLight);
+          if(roomP.y<.013 && roomP.y>=0. && dot(roomP.xz,roomP.xz)<17.) {
+            vec2 detail=roomP.xz*.24;
+            outgoingLight+=sealLight(roomP.xz,texture2D(grain,detail).rgb,texture2D(grain,detail*5.31).rgb,charge);
+          }
+        }
         #include <opaque_fragment>`,
         )
     }

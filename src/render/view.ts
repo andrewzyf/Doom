@@ -1,3 +1,5 @@
+import type { Tour } from '../game/tour'
+import { Diffusion } from './diffusion'
 import { Audience } from '../character/audience'
 import { Hands } from '../character/hands'
 import { PerformanceState } from '../game/performance'
@@ -23,6 +25,8 @@ const presets = {
 export class View {
   scene = new T.Scene()
   performance = new PerformanceState()
+  private diffusion = new Diffusion()
+  private spread = 1
   private audience = new Audience()
   private hands = new Hands()
   private showHands = false
@@ -49,6 +53,7 @@ export class View {
   elapsed = 0
   frames = 0
   private previous = new T.Matrix4()
+  private oldLens = new T.Matrix4()
   private dirty = true
   private reflectedEnergy = -1
   constructor(canvas: HTMLCanvasElement, art: T.Texture) {
@@ -99,6 +104,11 @@ export class View {
     const p = presets[settings.quality]
     const ratio = Math.min(devicePixelRatio, p.ratio, Math.sqrt(p.pixels / (w * h))) * this.scale
     this.renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false)
+    this.diffusion.resize(
+      this.renderer.domElement.width,
+      this.renderer.domElement.height,
+      settings.quality,
+    )
     this.target.setSize(Math.max(4, p.reflection), Math.max(4, Math.round((p.reflection * h) / w)))
     this.dirty = true
   }
@@ -119,13 +129,14 @@ export class View {
     this.elapsed = this.frames = 0
     return fps
   }
-  compose(player: Player, menu: boolean, time = 0, pulse = 0) {
+  compose(player: Player, menu: boolean, time = 0, pulse = 0, tour?: Tour) {
     const c = this.camera,
       w = this.width,
       h = this.height
     c.clearViewOffset()
     c.aspect = w / h
-    if (menu) {
+    if (tour) tour.frame(c)
+    else if (menu) {
       const narrow = w / h < 0.97
       c.position.set(0, 1.14, narrow ? 5.4 : 2.02)
       c.rotation.set(0, 0, 0, 'YXZ')
@@ -137,13 +148,14 @@ export class View {
       c.fov = w < h ? 76 : 63
     }
     const state = this.performance
-    this.audience.mesh.visible = !menu && state.inShot
-    this.showHands = !menu && !state.inShot
+    this.audience.mesh.visible = !menu && !tour && state.inShot
+    this.showHands = !menu && !tour && !state.inShot
     if (this.audience.mesh.visible) this.audience.pose(state, c, time)
     else if (this.showHands) this.hands.pose(state, c.aspect, time)
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
     const inHall = player.room.id === hall.id
+    this.spread = state.inShot ? 0.57 : inHall || player.room === gallery ? 1 : 0.73
     this.light.blend(
       inHall ? gallery.lighting : player.room.lighting,
       T.MathUtils.smoothstep(player.z, passage.at[1] - 1.5, passage.end + 2.5),
@@ -163,6 +175,7 @@ export class View {
       w.group.visible = visible.has(w.space)
       if (!w.group.visible) continue
       w.update?.(time)
+      w.rank?.update(time, c.position)
       if (w.books) {
         const limit = settings.quality === 'low' ? 17 : 26
         w.books.visible = (player.x - 50.1) ** 2 + (player.z - 38.5) ** 2 < limit * limit
@@ -183,7 +196,8 @@ export class View {
   draw() {
     const { camera, renderer, scene, mirrorCamera: cam } = this
     renderer.info.reset()
-    const moved = !this.previous.equals(camera.matrixWorld)
+    const moved =
+      !this.previous.equals(camera.matrixWorld) || !this.oldLens.equals(camera.projectionMatrix)
     // Reprojecting the previous view during a turn stretched the edge texels
     // across the floor. Cache only while both camera and seal are still.
     const energy = this.mats.energy.value
@@ -191,6 +205,7 @@ export class View {
       this.dirty = false
       this.reflectedEnergy = energy
       this.previous.copy(camera.matrixWorld)
+      this.oldLens.copy(camera.projectionMatrix)
       cam.copy(camera)
       cam.position.y *= -1
       cam.rotation.x *= -1
@@ -206,9 +221,11 @@ export class View {
       this.model.paving.visible = true
     }
     renderer.render(scene, camera)
+    this.diffusion.draw(renderer, this.spread)
     if (this.showHands) this.hands.draw(renderer)
   }
   dispose() {
+    this.diffusion.dispose()
     this.hands.dispose()
     this.audience.mesh.skeleton.dispose()
     this.scene.traverse((o) => {

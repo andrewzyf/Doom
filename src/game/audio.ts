@@ -118,6 +118,18 @@ export class Sound {
     this.strike(95 + Math.random() * 12, 0.16, 0.24, t)
     this.strike(1400, 0.12, 0.13, t + 0.068, true)
   }
+  // A low bell with quiet, slightly inharmonic overtones marks the tour cuts.
+  private lastBell = -1
+  bell(frequency: number) {
+    const t = this.ctx?.currentTime
+    if (t === undefined || t - this.lastBell < 0.75) return
+    this.lastBell = t
+    this.strike(frequency, 0.091, 5.8, t)
+    this.strike(frequency * 2.003, 0.043, 4.7, t + 0.03)
+    this.strike(frequency * 2.71, 0.022, 3.2, t + 0.015)
+    this.strike(frequency * 4.19, 0.013, 1.3, t + 0.009)
+    this.strike(325, 0.059, 1.1, t, true)
+  }
   channel() {
     const t = this.ctx?.currentTime
     if (t === undefined) return

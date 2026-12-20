@@ -37,3 +37,21 @@ test('entry treads meet each riser and the landing without coincident tops', () 
     checkTread(0.127, z + gate.run - 0.023)
   }
 })
+
+test('the diamond landing keeps its visible inlays above the stone without coplanar patches', () => {
+  const ray = new Raycaster()
+  let layers = 0
+  for (let x = -4.107; x < 4.15; x += 0.213)
+    for (let z = 11.79; z < 17.73; z += 0.183) {
+      ray.set(new Vector3(x, 2, z), new Vector3(0, -1, 0))
+      const hits = ray.intersectObject(surfaces)
+      assert.ok(hits.length)
+      layers = Math.max(layers, hits.length)
+      for (let j = 1; j < hits.length; ++j) {
+        const gap = hits[j - 1].point.y - hits[j].point.y
+        assert.ok(gap > 0.0029, `Inlays too close at ${x}, ${z}`)
+      }
+    }
+  // Sample points inside the stepped border as well as on the plain slab.
+  assert.equal(layers, 5)
+})

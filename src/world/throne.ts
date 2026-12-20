@@ -30,9 +30,9 @@ export function throne(m: Palette) {
     [
       [-0.81, 0],
       [-1.04, 3.4],
-      [-0.71, 7.9],
-      [0, 10.5],
-      [0.71, 7.9],
+      [-0.99, 9.4],
+      [0, 12.93],
+      [0.99, 9.4],
       [1.04, 3.4],
       [0.81, 0],
     ],
@@ -41,37 +41,27 @@ export function throne(m: Palette) {
     0.062,
   )
   for (const s of sides) {
-    for (let i = 0; i < 5; i++) {
-      const t = i * 0.083
-      bar(i === 0 ? m.gold : m.bronze, s * (1 - t), 3.38, s * (0.68 - t), 7.9, -0.445, 0.031, 0.08)
-      bar(m.bronze, s * (0.68 - t), 7.9, 0, 10.37 - t * 3, -0.445, 0.032, 0.08)
-      bar(m.bronze, s * (0.78 - t), 0, s * (1 - t), 3.38, -0.445, 0.031, 0.075)
+    for (let i = 0; i < 3; i++) {
+      const x = s * (0.984 - i * 0.064)
+      bar(i === 0 ? m.bronze : m.iron, s * (0.75 - i * 0.064), 0, x, 3.39, -0.418, 0.053, 0.16)
+      bar(i === 0 ? m.bronze : m.iron, x, 3.39, x, 9.38, -0.418, 0.053, 0.16)
+      bar(m.iron, x, 9.38, 0, 12.82 - i * 0.26, -0.418, 0.054, 0.165)
     }
-    k.box(m.gold, s * 0.091, 5.36, -0.397, 0.033, 5.5, 0.052)
+    k.box(m.bronze, s * 0.164, 6.78, -0.372, 0.17, 9.38, 0.21)
+    k.box(m.bright, s * 0.083, 6.78, -0.248, 0.024, 9.41, 0.045)
+    k.box(m.iron, s * 0.32, 6.21, -0.401, 0.084, 8.64, 0.23)
   }
-  k.box(m.amber, 0, 5.3, -0.4, 0.068, 5.68, 0.05)
-  for (const y of [3.3, 4.84, 6.38, 7.92]) {
-    outline(
-      m.gold,
-      [
-        [0, y - 0.32],
-        [-0.15, y],
-        [0, y + 0.32],
-        [0.15, y],
-      ],
-      -0.344,
-      0.038,
-    )
-    k.box(m.gold, 0, y, -0.34, 0.13, 0.13, 0.07, 0, 0.02)
-  }
+  // The near-continuous slit reads through the haze above the squared seat.
+  k.box(m.amber, 0, 6.79, -0.328, 0.097, 9.27, 0.086)
+  for (const y of [3.62, 6.82, 10.02]) k.box(m.iron, 0, y, -0.264, 0.15, 0.063, 0.048)
   const back = [
     [-0.74, 0.1],
     [-0.61, 1.64],
-    [-0.35, 2.02],
-    [-0.35, 2.59],
-    [0, 2.78],
-    [0.35, 2.59],
-    [0.35, 2.02],
+    [-0.412, 1.98],
+    [-0.412, 2.38],
+    [0, 2.385],
+    [0.412, 2.38],
+    [0.412, 1.98],
     [0.61, 1.64],
     [0.74, 0.1],
   ]
@@ -87,7 +77,7 @@ export function throne(m: Palette) {
   for (const s of sides) {
     for (let i = 0; i < 4; i++) {
       bar(m.gold, s * (0.13 + i * 0.085), 0.68, s * (0.17 + i * 0.072), 1.55, 0.016, 0.016)
-      bar(m.gold, s * (0.17 + i * 0.072), 1.55, 0, 1.9 + i * 0.105, 0.016, 0.016)
+      bar(m.gold, s * (0.17 + i * 0.072), 1.55, 0, 1.84 + i * 0.074, 0.016, 0.016)
     }
     // Open, swept arm with a faceted metal edge and a sculpted front pedestal.
     const arm = [
@@ -118,22 +108,9 @@ export function throne(m: Palette) {
     k.box(m.jade, s * 0.68, 0.94, 0.445, 0.275, 0.145, 0.74, 0, 0.055)
     k.box(m.bright, s * 0.68, 0.887, 0.796, 0.285, 0.037, 0.06)
     const cx = s * 0.682
-    // Jewel bosses and engraved kite patterns catch the edge light at eye level.
-    for (let i = 0; i < 4; i++) {
-      const ax = s * (0.87 + i * 0.139),
-        ay = 0.949 + i * 0.039
-      outline(
-        m.bright,
-        [
-          [ax - 0.06, ay],
-          [ax, ay + 0.043],
-          [ax + 0.06, ay],
-          [ax, ay - 0.043],
-        ],
-        0.536,
-        0.009,
-      )
-    }
+    // Continuous pinstripe along the flared outer cantilever.
+    bar(m.bronze, s * 0.84, 0.954, s * 1.33, 1.043, 0.532, 0.038, 0.036)
+    bar(m.bright, s * 0.84, 0.968, s * 1.33, 1.057, 0.556, 0.008, 0.015)
     for (const size of [0.095, 0.069]) {
       outline(
         size > 0.07 ? m.gold : m.bright,
@@ -159,20 +136,24 @@ export function throne(m: Palette) {
   k.box(m.gold, 0, 0.443, 0.25, 1.34, 0.056, 1, 0, 0.024)
   k.box(m.velvet, 0, 0.533, 0.297, 1.13, 0.17, 0.917, 0, 0.076)
   k.box(m.bronze, 0, 0.51, 0.747, 1.03, 0.014, 0.017)
-  for (const s of [1, 0.71, 0.51]) {
+  for (const d of [0.376, 0.337]) {
     outline(
-      s === 0.71 ? m.bronze : m.bright,
+      d > 0.35 ? m.bright : m.gold,
       [
-        [0, 2.21 + s * 0.357],
-        [s * 0.22, 2.21],
-        [0, 2.21 - s * 0.357],
-        [-s * 0.22, 2.21],
+        [-d, 1.21],
+        [-d, 1.92],
+        [-d + 0.036, 1.96],
+        [-d + 0.036, 2.31],
+        [d - 0.036, 2.31],
+        [d - 0.036, 1.96],
+        [d, 1.92],
+        [d, 1.21],
       ],
-      0.022,
-      0.025,
+      0.03,
+      0.019,
     )
   }
-  k.place(new T.OctahedronGeometry(0.126), m.green, 0, 2.21, 0.048, 0, 0.72, 1.28, 0.6)
+  k.place(new T.OctahedronGeometry(0.063), m.jade, 0, 2.21, 0.061, 0, 0.75, 1.1, 0.46)
   for (const r of [2.24, 2.18, 1.96]) {
     const a = r * Math.tan(Math.PI / 8)
     for (let i = 0; i < 8; i++) {
