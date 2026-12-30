@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
-    "deploymentEnabled": { "codex/palace-expansion": false }
+    "deploymentEnabled": {
+      "codex/palace-expansion": false,
+      "claude/awesome-mccarthy-nsoaxz": false
+    }
   }
 }

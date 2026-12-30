@@ -60,6 +60,9 @@ async function start() {
   art.anisotropy = 4
   const view = new View(canvas, art)
   const state = view.performance
+  view.onSound = (name, level) => {
+    if (mode === 'playing') sound.scenery(name, level)
+  }
   let mode: 'menu' | 'playing' | 'paused' | 'tour' = 'menu',
     previous = 0,
     quality = settings.quality

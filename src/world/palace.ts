@@ -9,6 +9,16 @@ export const rooms: ReadonlyMap<string, Room> = new Map(
 // Each move substep is shorter than the player's radius. Reserve that
 // clearance on both sides of a doorway, even for oblique approaches.
 export function roomAt(room: Room, x: number, z: number, radius: number) {
+  // An opening inside the room, such as the foot of a freestanding stair.
+  for (const exit of room.connections) {
+    if (!exit.inner) continue
+    const side = acrossX(exit.edge)
+    const outward = exit.edge === 'left' || exit.edge === 'front' ? -1 : 1
+    const depth = outward * (side ? x - exit.at[0] : z - exit.at[1])
+    const offset = Math.abs(side ? z - exit.at[1] : x - exit.at[0])
+    if (depth < 0 || depth > 0.4 || offset >= exit.halfWidth + radius) continue
+    return offset > exit.halfWidth - radius ? null : (rooms.get(exit.destination) ?? null)
+  }
   const b = room.bounds
   const edge: Edge | null =
     x < b.left + radius

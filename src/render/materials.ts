@@ -2,6 +2,13 @@ import { caustics } from './caustics'
 import { galleryWash } from './galleryLight'
 import * as T from 'three'
 import { canvas, glass, random } from './glass'
+import { stained, weave, type Design } from './stained'
+
+// Hangings pivot at the top edge of their own UVs. Shared with Low.
+export const sway = `
+        float hang=1.-uv.y;
+        float phase=position.x*1.3+position.z*1.7+float(gl_InstanceID)*2.1;
+        transformed+=normal*hang*(.05*sin(seconds*1.15+phase*.6)+.045*sin(seconds*2.3-uv.y*6.+phase+uv.x*2.6));`
 function stoneMap() {
   const n = 512,
     rng = random(2046),
@@ -48,10 +55,23 @@ export function palette() {
     matrix = { value: new T.Matrix4() },
     reflect = { value: 0 },
     seconds = { value: 0 },
-    energy = { value: 0 }
-  function surface(color: number, roughness: number, metalness: number, floor = false) {
+    energy = { value: 0 },
+    charge = { value: 0 },
+    pixels = { value: 1 }
+  function surface(
+    color: number,
+    roughness: number,
+    metalness: number,
+    floor = false,
+    cloth?: T.Texture,
+  ) {
     const m = new T.MeshStandardMaterial({ color, metalness, roughness })
-    m.customProgramCacheKey = () => (floor ? 'polished' : 'stone')
+    if (cloth) {
+      m.map = cloth
+      m.side = T.DoubleSide
+      m.userData.cloth = true
+    }
+    m.customProgramCacheKey = () => (floor ? 'polished' : cloth ? 'cloth' : 'stone')
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {
         uGrain: { value: noise },
@@ -61,7 +81,12 @@ export function palette() {
         uReflection: reflect,
         uEnergy: energy,
         seconds,
+        charge,
       })
+      if (cloth)
+        s.vertexShader =
+          'uniform float seconds;\n' +
+          s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + sway)
       s.vertexShader =
         'varying vec3 vRoom;\n' +
         s.vertexShader.replace(
@@ -173,6 +198,19 @@ export function palette() {
     c.fillStyle = g
     c.fillRect(0, 0, 128, 128)
   })
+  const stain = (design: Design, brightness: number) =>
+    new T.MeshBasicMaterial({
+      map: stained(design),
+      color: new T.Color().setScalar(brightness),
+      toneMapped: false,
+    })
+  const vessel = new T.MeshBasicMaterial({
+    color: 0xbdf4ee,
+    transparent: true,
+    opacity: 0.17,
+    depthWrite: false,
+    toneMapped: false,
+  })
   const solid = (color: number) => new T.MeshBasicMaterial({ color, toneMapped: false })
   const jewel = pane(true, false, 0.89)
   const crown = jewel.clone(),
@@ -197,6 +235,38 @@ export function palette() {
     bright: surface(0xffd590, 0.27, 0.64),
     floor: surface(0x202c2b, 0.34, 0.22, true),
     inset: surface(0x112220, 0.34, 0.26, true),
+    // One family of finishes per wing.
+    walnut: surface(0x3a2013, 0.5, 0.06),
+    parchment: surface(0x7d6340, 0.82, 0.02),
+    plum: surface(0x46263c, 0.78, 0.04),
+    midnight: surface(0x171a30, 0.5, 0.14),
+    slate: surface(0x46525e, 0.72, 0.1),
+    soot: surface(0x17191e, 0.55, 0.26),
+    tile: surface(0x5f787e, 0.36, 0.16),
+    hull: surface(0x13242e, 0.38, 0.42),
+    frostwork: surface(0x66727f, 0.6, 0.08),
+    shade: surface(0x1d2534, 0.44, 0.22),
+    sandstone: surface(0x83684e, 0.68, 0.05),
+    umber: surface(0x2c1d18, 0.46, 0.2),
+    gunmetal: surface(0x4b545b, 0.42, 0.5),
+    crimson: surface(0x5a1f22, 0.76, 0.05),
+    indigo: surface(0x262b45, 0.86, 0.04),
+    leaf: surface(0x2c5a34, 0.86, 0.02),
+    drape: surface(0xffffff, 0.9, 0.02, false, weave('#5a1d33', '#d9a55c')),
+    banner: surface(0xffffff, 0.88, 0.02, false, weave('#22315e', '#d8b06a')),
+    pennon: surface(0xffffff, 0.88, 0.02, false, weave('#7a211c', '#d9a24c')),
+    honey: stain('honey', 0.92),
+    rose: stain('rose', 0.95),
+    forge: stain('forge', 0.86),
+    flux: stain('flux', 0.86),
+    frost: stain('frost', 0.84),
+    dawn: stain('dawn', 0.94),
+    vessel,
+    ember: solid(0xff6a22),
+    violet: solid(0x9d7bff),
+    cyan: solid(0x6fe9ff),
+    charge,
+    pixels,
     amber: solid(0xffbc50),
     lamp: solid(0xffedac),
     green: solid(0x70e6ad),

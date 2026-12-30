@@ -1,6 +1,6 @@
 # DOOM · Throne of Latveria
 
-An unofficial first-person exploration game inspired by the palace in *Avengers: Doomsday*. Explore as Doctor Doom. Cross the inlaid floor and climb the eight-sided dais. The throne stays empty until you choose to sit. All 12 spaces are open from the start.
+An unofficial first-person exploration game inspired by the palace in *Avengers: Doomsday*. Explore as Doctor Doom. Cross the inlaid floor and climb the eight-sided dais. The throne stays empty until you choose to sit. All 13 spaces are open from the start.
 
 ![The title screen rendered in the game](docs/title.jpg)
 
@@ -14,11 +14,15 @@ An unofficial first-person exploration game inspired by the palace in *Avengers:
 
 [First-person view](docs/touch.jpg) · [Channel](docs/channel.jpg) · [Floor seal](docs/reach.jpg) · [On the throne](docs/seated.jpg)
 
-**Explore 12 connected areas.** For the quickest view of the expansion, choose **Travel → Grand Staircase** on the title screen. For the full walk, enter the palace and turn around. Descend to the mural, go up the steps at the far end and turn left under the chandelier. Follow the passage to the grand landing. Cross to the royal wing or go down the stairs toward the open gates.
+**Explore 13 connected areas.** For the quickest view of the expansion, choose **Travel → Grand Staircase** on the title screen. For the full walk, enter the palace and turn around. Descend to the mural, go up the steps at the far end and turn left under the chandelier. Follow the passage to the grand landing. Cross to the royal wing or go down the stairs toward the open gates.
 
 The **Travel** menu lists the rooms adjoining your current location. All routes can be walked both ways. Try opening the star atlas on the library desk, igniting the core in the laboratory, then turning the orrery outside. In the gallery, face the painting from the inlaid circle and tap **Trace the gilded arc**. All discoveries are optional and fictional.
 
-[Stairs in first person](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Library](docs/library.jpg) · [Laboratory](docs/lab.jpg) · [Travel menu](docs/travel.jpg)
+From the terrace, the Sun Stair returns to the court and completes a loop through the upper and lower wings. You can also walk beneath it.
+
+**See the rooms at work.** Sliding doors part as you approach the library, chamber, armoury and laboratory. The Gate Hall clock keeps your local time. Loose books circle the library and draw in when the atlas opens, while a clockwork owl on the desk turns its head to watch you. A trip-hammer works in the armoury. The laboratory bench bubbles, and lightning reaches for the columns once the core is lit. Lanterns, curtains and banners sway, a hearth burns in the chamber and birds circle the court. With Reduce Motion on, the hammer rests, the lightning is hidden and the fastest spinning slows. These rooms, their glass and their machines are original designs. They are not taken from the film.
+
+[Gate Hall](docs/gate-hall.jpg) · [Cloister](docs/cloister.jpg) · [Chamber](docs/suite.jpg) · [Armoury](docs/armoury.jpg) · [Stairs in first person](docs/stair.jpg) · [Sun Stair](docs/sun-stair.jpg) · [Sun Court](docs/court.jpg) · [Library](docs/library.jpg) · [Laboratory](docs/lab.jpg) · [Travel menu](docs/travel.jpg)
 
 [Mural detail](docs/mural.jpg) · [Evidence](REFERENCE.md) · [Expansion plan](PALACE_PLAN.md)
 
@@ -70,7 +74,7 @@ Select **Settings → Show FPS** for a reading averaged over at least three seco
 | Medium (default) | 1.13 million | Physically based finishes, 1024² cached shadows, 320 px floor reflection, light shafts and soft glow |
 | High | 2.75 million | 2048² cached shadows, 720 px reflection, finer glow, higher display scale and particle budget |
 
-During play and moving tour shots, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. All rooms stay in memory. The renderer checks doorways and sightlines before drawing other rooms, and skips distant book spines. The court and elevated terrace share one panorama. Medium and High diffuse bright highlights at three reduced resolutions and composite them before drawing the hands. This adds four draw calls. The seal’s green highlights are shaded on the existing stone. There is no real-time global illumination or screen-space ambient occlusion. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
+During play and moving tour shots, the resolution can fall to half the selected linear scale, then recover as frame times improve. Shadows cache static occluders. Light shafts use translucent geometry and contact darkening is approximate. The reflection covers the main hall floor. The gallery uses a local lighting approximation and a shared light rig. All rooms stay in memory. The renderer checks doorways and sightlines before drawing other rooms, and skips distant book spines. Shut doors hide the room behind them. Doors and the great clock are drawn only when a sightline reaches them. The court and elevated terrace share one panorama. Medium and High diffuse bright highlights at three reduced resolutions and composite them before drawing the hands. This adds four draw calls. The seal’s green highlights are shaded on the existing stone. High adds screen-space contact shading from a half-resolution depth pass, which draws the solid scene a second time. Low and Medium skip it. Light snow over the court and dust in the wings add one draw each and scale with the preset. There is no real-time global illumination. Pausing stops continuous scene rendering. Hidden tabs suspend gameplay. A lost graphics context offers a reload.
 
 ## Player animation
 
@@ -91,8 +95,11 @@ TypeScript, Three.js, WebGL 2, Vite, HTML/CSS and the Web Audio API. No physics 
 - `src/world/galleryRoom.ts` defines the lower gallery and stair heights. `palace.ts` resolves movement through two-way openings on all four walls. `gallery.ts`, `galleryFloor.ts` and `mural.ts` build the new room.
 - `src/world/layout.ts` defines the new spaces and joins. `wings.ts` assembles the builders in `ceremonial.ts`, `court.ts`, `apartments.ts` and `workshops.ts`. They share `masonry.ts`. `discoveries.ts` renders the new interactions.
 - `src/render/portals.ts` limits which rooms render. `wingLight.ts` shades the new areas. `src/world/sky.ts` draws the distant ridges procedurally.
+- `src/world/descent.ts` builds the Sun Stair. Its foot opens inside the court, so its join is marked `inner` in `layout.ts`. `src/render/atmosphere.ts` draws snow and dust. `src/render/occlusion.ts` adds contact shading on High. `vite.config.ts` keeps Three.js in its own file.
+- `src/world/doors.ts` slides paired leaves into the wall and tells the portal check when a doorway is shut. `src/world/mechanisms.ts` holds every moving part, one function per room. Each receives a `Moment` with the time, the viewer's position and a way to raise a sound. `src/world/furnish.ts` has the shared cloth, lanterns, gears and chairs, and `theme()`, which swaps finishes for one room. `src/world/flock.ts` flies the birds.
+- `src/render/stained.ts` draws the six window designs and the banner weave on a canvas at startup. `src/render/plume.ts` moves embers, bubbles, sparks and lightning in the vertex shader.
 
-The playable exterior covers the court, gate façade and terrace. The mountains are scenery. The expansion plan separates the three sets of architectural references from the invented connections and rooms. Physical iPad profiling and a return stair between terrace and court are next priorities.
+The playable exterior covers the court, gate façade and terrace. The mountains are scenery. The expansion plan separates the three sets of architectural references from the invented connections and rooms. Physical iPad profiling is the next priority.
 
 ## Credits
 

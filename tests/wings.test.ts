@@ -87,7 +87,7 @@ test('the full network is reachable and every travel spawn has clearance', () =>
         r.id,
       )
   }
-  assert.equal(seen.size, 12)
+  assert.equal(seen.size, 13)
   assert.equal(seen.size, rooms.size)
 })
 test('lab, library and court respond independently of seal progress', () => {

@@ -7,6 +7,7 @@ export class Sound {
   private hum?: GainNode
   private walked = 0
   private wind?: BiquadFilterNode
+  private wet?: GainNode
   private tones = new Map<OscillatorNode, number>()
   constructor(private room: Room) {}
   enter(room: Room) {
@@ -15,6 +16,7 @@ export class Sound {
     if (!this.ctx) return
     const t = this.ctx.currentTime
     this.wind?.frequency.setTargetAtTime(room.ambience.wind, t, 0.6)
+    this.wet?.gain.setTargetAtTime(room.ambience.echo, t, 0.25)
     for (const [tone, multiple] of this.tones)
       tone.frequency.setTargetAtTime(room.ambience.drone * multiple, t, 0.6)
   }
@@ -32,8 +34,8 @@ export class Sound {
       }
       const echo = c.createConvolver()
       echo.buffer = impulse
-      const wet = c.createGain()
-      wet.gain.value = 0.28
+      const wet = (this.wet = c.createGain())
+      wet.gain.value = this.room.ambience.echo
       this.master.connect(echo)
       echo.connect(wet)
       wet.connect(c.destination)
@@ -129,6 +131,24 @@ export class Sound {
     this.strike(frequency * 2.71, 0.022, 3.2, t + 0.015)
     this.strike(frequency * 4.19, 0.013, 1.3, t + 0.009)
     this.strike(325, 0.059, 1.1, t, true)
+  }
+  // Doors, the forge and the clocks. Level falls with distance.
+  scenery(name: 'door' | 'strike' | 'tick', level = 1) {
+    const t = this.ctx?.currentTime
+    if (t === undefined || level < 0.03) return
+    if (name === 'door') {
+      this.strike(190, 0.4, 0.62, t, true)
+      this.strike(58, 0.13, 0.7, t)
+      this.strike(420, 0.2, 0.12, t + 0.54, true)
+    } else if (name === 'strike') {
+      this.strike(1180, 0.075 * level, 1.3, t)
+      this.strike(1873, 0.042 * level, 0.9, t)
+      this.strike(3110, 0.024 * level, 0.4, t)
+      this.strike(900, 0.4 * level, 0.09, t, true)
+    } else {
+      this.strike(1900, 0.24 * level, 0.035, t, true)
+      this.strike(310, 0.05 * level, 0.09, t)
+    }
   }
   channel() {
     const t = this.ctx?.currentTime
