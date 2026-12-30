@@ -1,10 +1,12 @@
 import type { Tour } from '../game/tour'
+import { Atmosphere } from './atmosphere'
 import { Diffusion } from './diffusion'
+import { luminousLayer, Occlusion } from './occlusion'
 import { Audience } from '../character/audience'
 import { Hands } from '../character/hands'
 import { PerformanceState } from '../game/performance'
 import { mountains } from '../world/sky'
-import { court, terrace } from '../world/layout'
+import { outdoors } from '../world/layout'
 import * as T from 'three'
 import { buildWings } from '../world/wings'
 import { Portals } from './portals'
@@ -26,6 +28,8 @@ export class View {
   scene = new T.Scene()
   performance = new PerformanceState()
   private diffusion = new Diffusion()
+  private occlusion = new Occlusion()
+  private atmosphere = new Atmosphere()
   private spread = 1
   private audience = new Audience()
   private hands = new Hands()
@@ -71,7 +75,15 @@ export class View {
     this.renderer.info.autoReset = false
     this.renderer.toneMapping = T.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 0.98
-    this.scene.add(architecture, this.sky, this.audience.mesh)
+    this.scene.add(architecture, this.sky, this.audience.mesh, this.atmosphere.group)
+    this.camera.layers.enable(luminousLayer)
+    this.scene.traverse((o) => {
+      if (!(o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Sprite)) return
+      if (o.material.transparent || !o.material.depthWrite) o.layers.set(luminousLayer)
+    })
+    // The procession bends in its own vertex shader, which a depth override
+    // cannot follow. Leave it out instead of outlining the upright pose.
+    for (const w of this.wings) w.rank?.mesh.layers.set(luminousLayer)
     this.audience.mesh.visible = false
     this.renderer.shadowMap.type = T.PCFShadowMap
     this.renderer.shadowMap.autoUpdate = false
@@ -81,6 +93,7 @@ export class View {
     const p = presets[q]
     this.audience.configure(q)
     this.hands.configure(q)
+    this.atmosphere.configure(q)
     this.economy.apply(q === 'low')
     this.renderer.shadowMap.type = q === 'high' ? T.PCFShadowMap : T.PCFSoftShadowMap
     const sun = this.light.sun
@@ -108,6 +121,11 @@ export class View {
       this.renderer.domElement.width,
       this.renderer.domElement.height,
       settings.quality,
+    )
+    this.occlusion.resize(
+      this.renderer.domElement.width,
+      this.renderer.domElement.height,
+      settings.quality === 'high',
     )
     this.target.setSize(Math.max(4, p.reflection), Math.max(4, Math.round((p.reflection * h) / w)))
     this.dirty = true
@@ -165,11 +183,15 @@ export class View {
     )
     const visible = this.portals.update(player.room, c, this.frustum)
     // Include the balcony and distant skyline through either outside doorway.
-    if (visible.has(terrace) || visible.has(court)) {
-      visible.add(court)
-      visible.add(terrace)
-    }
-    this.sky.visible = visible.has(court)
+    const outside = outdoors.some((r) => visible.has(r))
+    if (outside) for (const r of outdoors) visible.add(r)
+    this.sky.visible = outside
+    this.atmosphere.update(
+      time,
+      this.renderer.domElement.height,
+      outside,
+      !outdoors.includes(player.room) && visible.size > (visible.has(hall) ? 1 : 0),
+    )
     if (this.sky.visible) this.sky.position.copy(c.position)
     for (const w of this.wings) {
       w.group.visible = visible.has(w.space)
@@ -220,12 +242,14 @@ export class View {
       this.mats.mirror.value = this.target.texture
       this.model.paving.visible = true
     }
+    this.occlusion.draw(renderer, scene, camera)
     renderer.render(scene, camera)
-    this.diffusion.draw(renderer, this.spread)
+    this.diffusion.draw(renderer, this.spread, this.occlusion.texture)
     if (this.showHands) this.hands.draw(renderer)
   }
   dispose() {
     this.diffusion.dispose()
+    this.occlusion.dispose()
     this.hands.dispose()
     this.audience.mesh.skeleton.dispose()
     this.scene.traverse((o) => {

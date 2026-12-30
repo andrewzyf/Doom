@@ -9,11 +9,14 @@ export interface Room {
     halfWidth: number
     edge: 'front' | 'back' | 'left' | 'right'
     destination: string
+    // The opening stands inside this room instead of on its boundary.
+    inner?: boolean
   }[]
   solids: Solid[]
   ground: (x: number, z: number) => number
   lighting: { fog: number; sky: number; ground: number }
-  ambience: { wind: number; drone: number }
+  // Echo is the reverberant share of the mix. Open air stays nearly dry.
+  ambience: { wind: number; drone: number; echo: number }
   objects: {
     id: 'dial' | 'throne' | 'mural' | 'atlas' | 'core' | 'solar'
     x: number
@@ -58,7 +61,7 @@ export const hall: Room = {
   spawn: { x: 0, z: 14.6, yaw: 0 },
   connections: [{ ...passage, edge: 'back', destination: 'gallery' }],
   lighting: { fog: 0.027, sky: 0xffefcf, ground: 0x729486 },
-  ambience: { wind: 380, drone: 54 },
+  ambience: { wind: 380, drone: 54, echo: 0.31 },
   objects: [
     { id: 'throne', x: 0, y: top + 1.18, z: dais.z, range: 3.65 },
     { id: 'dial', x: 0, y: 0.15, z: 0, range: 3.85 },

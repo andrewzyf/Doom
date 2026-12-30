@@ -31,10 +31,12 @@ void main(){
 }`
 const composite = `
 varying vec2 v;
-uniform sampler2D frame, core, halo, air;
-uniform float intensity;
+uniform sampler2D frame, core, halo, air, contact;
+uniform float intensity, shade;
 void main() {
   vec3 c=texture2D(frame,v).rgb;
+  // Contact shading yields to lit glass and lamps, which emit their own light.
+  if(shade>0.) c*=mix(1.,texture2D(contact,v).r,shade*(1.-smoothstep(.46,.86,dot(c,vec3(.24,.67,.09)))));
   vec3 light=texture2D(core,v).rgb*.26+texture2D(halo,v).rgb*.46+texture2D(air,v).rgb*.52;
   light*=vec3(1.,.94,.71)*intensity;
   float l=dot(c,vec3(.24,.67,.09));
@@ -43,7 +45,9 @@ void main() {
   c*=mix(vec3(.89,.97,1.02),vec3(1.05,1.01,.94),smoothstep(.04,.84,l));
   c+=light*(1.-c)*(.84+.53*smoothstep(.0,.38,l));
   vec2 q=v*2.-1.;
-  gl_FragColor=vec4(c*(1.-.103*dot(q,q)),1.);
+  // Less than one display level of noise hides banding in the dark vaults.
+  float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  gl_FragColor=vec4(c*(1.-.103*dot(q,q))+(n-.5)/255.,1.);
 }`
 
 function buffer() {
@@ -72,6 +76,8 @@ export class Diffusion {
       halo: { value: this.fields[1].texture },
       air: { value: this.fields[2].texture },
       intensity: { value: 1 },
+      contact: { value: null as T.Texture | null },
+      shade: { value: 0 },
     },
     vertexShader,
     fragmentShader: composite,
@@ -109,8 +115,10 @@ export class Diffusion {
       )
     })
   }
-  draw(renderer: T.WebGLRenderer, strength: number) {
+  draw(renderer: T.WebGLRenderer, strength: number, contact: T.Texture | null) {
     if (!this.enabled) return
+    this.mix.uniforms.contact.value = contact
+    this.mix.uniforms.shade.value = contact ? 0.92 : 0
     this.mix.uniforms.intensity.value = strength
     renderer.copyFramebufferToTexture(this.screen)
     this.quad.material = this.filter

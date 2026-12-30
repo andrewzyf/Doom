@@ -93,7 +93,7 @@ export function interfaceHTML(current: () => Room, travel: (r: Room) => void) {
       c.innerHTML = `<p>From <strong>${here.name}</strong> walk to ${links.join(' · ')}.<br>Or choose a destination to travel instantly.</p>`
       for (const [title, ids] of [
         ['Ceremonial route', ['audience', 'gallery', 'passage', 'stair']],
-        ['Upper wing', ['east', 'library', 'suite', 'terrace']],
+        ['Upper wing', ['east', 'library', 'suite', 'terrace', 'descent']],
         ['Lower wing', ['armoury', 'lab', 'entrance', 'court']],
       ] as const) {
         const h = document.createElement('h3')

@@ -26,7 +26,7 @@ export const gallery: Room = {
   spawn: { x: 0, z: 21.6, yaw: Math.PI },
   connections: [{ ...passage, edge: 'front', destination: 'audience' }],
   lighting: { fog: 0.02, sky: 0xffedc5, ground: 0x452f23 },
-  ambience: { wind: 525, drone: 72 },
+  ambience: { wind: 525, drone: 72, echo: 0.33 },
   objects: [{ id: 'mural', x: muralX, y: painting.y, z: center, range: 6.7 }],
   solids,
   ground(_x, z) {

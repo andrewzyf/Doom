@@ -1,17 +1,17 @@
 # Palace expansion plan
 
-**Playable build · 12 spaces, 13 two-way joins.** This is a walking map for the game. Every link between separate rooms is **ORIGINAL**. The evidence establishes a few internal sightlines. It leaves the overall floor plan unresolved.
+**Playable build · 13 spaces, 15 two-way joins.** This is a walking map for the game. Every link between separate rooms is **ORIGINAL**. The evidence establishes a few internal sightlines. It leaves the overall floor plan unresolved.
 
 ## Follow the palace on foot
 
 | Route | Sequence |
 | --- | --- |
 | Main axis with a turn at the pendant | Throne Room ↔ Mural Gallery ↔ High Passage ↔ Grand Staircase ↔ Gate Hall ↔ Sun Court |
-| Upper branch | Grand Staircase upper landing ↔ East Cloister ↔ Sun Terrace |
+| Upper branch | Grand Staircase upper landing ↔ East Cloister ↔ Sun Terrace ↔ Sun Stair ↔ Sun Court |
 | Royal circuit | East Cloister ↔ Royal Library ↔ Royal Chamber ↔ East Cloister |
 | Lower circuit | Grand Staircase lower landing ↔ Armoury ↔ Laboratory ↔ Gate Hall ↔ Grand Staircase |
 
-At the start, walk forward to the dais to sit as Doom. The optional throne sequence is **ORIGINAL** and leaves all routes open. To reach the gallery from the start, turn around and descend the steps. Pass the mural, climb the six steps, then turn left beneath the pendant. Go straight across the grand landing for the cloister. Turn right to descend towards the gates. The armoury is on the right at the bottom. The terrace overlooks the same court 4.32 m below. Its parapet prevents a drop. Return by the cloister.
+At the start, walk forward to the dais to sit as Doom. The optional throne sequence is **ORIGINAL** and leaves all routes open. To reach the gallery from the start, turn around and descend the steps. Pass the mural, climb the six steps, then turn left beneath the pendant. Go straight across the grand landing for the cloister. Turn right to descend towards the gates. The armoury is on the right at the bottom. The terrace overlooks the same court 4.32 m below. Its parapet prevents a drop. Take the Sun Stair at the far end down to the court, or return by the cloister.
 
 [Grand Staircase](docs/stair.jpg) · [Sun Court](docs/court.jpg) · [Royal Library](docs/library.jpg) · [Royal Chamber](docs/suite.jpg) · [Armoury](docs/armoury.jpg) · [Laboratory](docs/lab.jpg) · [Sun Terrace](docs/terrace.jpg)
 
@@ -45,10 +45,10 @@ Revise coordinates in [layout.ts](src/world/layout.ts). Each join creates recipr
 ## Remaining work in order
 
 1. **Device pass.** On a physical iPad record model, OS, Safari and Chrome, ten minutes per preset, lowest sustained FPS, warmth, reloads and stalls. Walk the long cloister, look from the court through the gates and repeat ten round trips. Exercise two thumbs plus sprint, pause, background, rotate and resume sound. Target sustained 30 FPS on Medium. This remains unverified.
-2. **Recommended next build · a return stair.** Prototype an original side flight from the terrace down the east edge of the court. Preserve the lower route underneath. Test both levels, the parapet opening, sightlines and falling recovery before dressing the stair. This closes the largest remaining walking loop.
+2. **Return stair · built.** The [Sun Stair](docs/sun-stair.jpg) is an ORIGINAL design with no counterpart in the evidence. Its 24 risers link the terrace to the court, with a passage under the upper steps. [Tests](tests/descent.test.ts) cover both directions, both flanks, headroom, tread surfaces and sightlines.
 3. **Exterior perimeter.** Only the court-facing façade, gate and terrace are playable. Build the outer approach and side elevations one at a time if desired. The roof, towers and mountain landscape remain inaccessible. Require new evidence before attributing these designs to the film.
 4. **Future evidence.** Recheck the head of the procession, the approach beyond the left pier, unseen mural returns and any exterior establishing shot. Replace invented links as evidence arrives. Additional residential, service or underground rooms are speculative.
 
 ## iPad budget
 
-Share one scene, audio context, materials and procedural textures. Keep the existing adaptive resolution and the hall-only planar reflection. Medium starts with a 1.13 MP cap and cached 1024² shadows. Medium and High add a reduced-resolution glow pass. Low uses simplified shading without that pass. Both ranks share a single instanced draw. The renderer tests the camera frustum and overlapping doorway angles, shares the outside views and omits distant book detail. The twelve areas still reside in memory. Profile memory on hardware before extending the perimeter. If that becomes a constraint, stream unique wing resources behind the passage turn while retaining shared materials and collision data.
+Share one scene, audio context, materials and procedural textures. Keep the existing adaptive resolution and the hall-only planar reflection. Medium starts with a 1.13 MP cap and cached 1024² shadows. Medium and High add a reduced-resolution glow pass. Low uses simplified shading without that pass. Both ranks share a single instanced draw. The renderer tests the camera frustum and overlapping doorway angles, shares the outside views and omits distant book detail. The thirteen areas still reside in memory. Profile memory on hardware before extending the perimeter. If that becomes a constraint, stream unique wing resources behind the passage turn while retaining shared materials and collision data.

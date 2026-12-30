@@ -1,5 +1,15 @@
 # Palace checks
 
+## Sun Stair, atmosphere and contact shading
+
+[Sun Stair](sun-stair.jpg) · [Court](court.jpg) · [Terrace](terrace.jpg)
+
+- **Build.** All 29 tests, TypeScript and the Vite production build passed. The game code is now 143 kB minified and Three.js is a separate 541 kB file, which still triggers Vite's size advisory.
+- **Stair.** Five new tests sprint the terrace, stair and court loop both ways at 60 and 10 updates per second, push at both flanks from the court and both balustrades from every tread, measure headroom in the passage beneath, check for one floor surface per tread, and check exterior sightlines.
+- **Browser.** Chromium on Linux walked the production build from the stair up to the terrace and down to the court, once with keys and once with an emulated touch stick in portrait, then switched through all three presets. No console, page or asset errors appeared.
+- **Contact shading.** On High in the Royal Chamber, mean brightness in a wall corner fell from 77.7 to 64.4 out of 255. A sample of open floor did not darken. It measures 47.2 against 42.2 before, and part of that is drifting dust.
+- **Limits.** These runs used software rendering. The cost of the extra depth pass on High, the snow on Medium and the new per-room echo have not been checked on a physical iPad or by ear. WebKit was not run for this revision.
+
 ## Architectural revision and Palace Tour
 
 [Approach](royal-approach.jpg) · [Throne](royal-hall.jpg) · [Gallery](royal-gallery.jpg) · [Procession](royal-procession.jpg) · [Staircase](royal-stair.jpg)

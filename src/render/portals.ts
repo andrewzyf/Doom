@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type { Room } from '../world/room'
 import { rooms } from '../world/palace'
-import { acrossX, court, terrace } from '../world/layout'
+import { acrossX, outdoors } from '../world/layout'
 
 // Traverse aligned apertures, keeping only overlapping horizontal angles.
 // Inside a jamb keep both rooms visible across the camera near plane.
@@ -54,10 +54,10 @@ export class Portals {
       this.path.delete(r)
     }
     walk(room, -Infinity, Infinity)
-    // The court and terrace share an exterior. Check both sightlines
-    // when outdoors, without creating a path across the height drop.
-    if (room === court) walk(terrace, -Infinity, Infinity)
-    if (room === terrace) walk(court, -Infinity, Infinity)
+    // The court, terrace and the stair between them share an exterior. Check
+    // every sightline when outdoors, without adding a path across the drop.
+    if (outdoors.includes(room))
+      for (const other of outdoors) if (other !== room) walk(other, -Infinity, Infinity)
     return this.visible
   }
 }

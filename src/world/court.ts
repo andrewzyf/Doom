@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Kit, polygon } from '../render/kit'
 import type { Palette } from '../render/materials'
-import { courtPosts, entrance, lower as y } from './layout'
+import { courtPosts, entrance, lower as y, returning } from './layout'
 import { column, halo, medallion, orb, shell, slab, wall } from './masonry'
 import { upper } from './galleryRoom'
 import { sides } from './room'
@@ -118,6 +118,23 @@ function facade(k: Kit, m: Palette) {
       k.box(m.black, 40.6, y + 2.16, 67.96, 6, 4.32, 0.114)
       k.box(m.black, 40.6, upper + 7.165, 67.96, 6, 5.03, 0.114)
       for (const j of sides) k.box(m.stone, 40.6 + j * 2.25, upper + 2.325, 67.96, 1.5, 4.65, 0.114)
+      // Stepped lights over the cloister door face the top of the Sun Stair.
+      for (let j = -2; j <= 2; j++) {
+        const h = 3.7 - Math.abs(j) * 0.62,
+          u = 40.6 + j * 1.02
+        k.plane(j ? m.jewel : m.main, u, upper + 5.35 + h / 2, 68.05, 0.72, h)
+        for (const e of sides)
+          k.box(m.bronze, u + e * 0.4, upper + 5.35 + h / 2, 68.09, 0.075, h + 0.2, 0.15)
+        k.box(m.gold, u, upper + 5.4 + h, 68.1, 0.88, 0.07, 0.17)
+      }
+      k.box(m.bronze, 40.6, upper + 5.18, 68.12, 5.6, 0.2, 0.24)
+      // Wall lamps keep the passage under the terrace readable.
+      for (const j of sides) {
+        const u = 40.6 + j * 1.5
+        k.box(m.bronze, u, y + 2.1, 68.07, 0.3, 1.1, 0.12)
+        orb(k, m.lamp, u, y + 2.15, 68.19, 0.1, 0.33)
+        halo(k, m, u, y + 2.15, 68.4, 2.7)
+      }
     }
     for (const v of [x + s * 6.08, s > 0 ? 45 : 13]) {
       const h = Math.abs(v - x) < 10 ? 24 : 17
@@ -170,6 +187,7 @@ export function parapet(
   b: number,
   front: number,
   y: number,
+  gap?: [number, number],
 ) {
   for (const s of sides) {
     const x = s < 0 ? l : r
@@ -177,9 +195,13 @@ export function parapet(
     k.box(m.bronze, x, y + 1.12, (front + b) / 2, 0.48, 0.17, b - front)
     for (let z = front + 0.37; z < b; z += 0.68) k.cyl(m.iron, x, y + 0.78, z, 0.096, 0.6, 0.16, 8)
   }
-  k.box(m.stone, (l + r) / 2, y + 0.28, b, r - l, 0.56, 0.43)
-  k.box(m.bronze, (l + r) / 2, y + 1.12, b, r - l, 0.17, 0.48)
-  for (let x = l + 0.37; x < r; x += 0.68) k.cyl(m.iron, x, y + 0.78, b, 0.096, 0.6, 0.16, 8)
+  for (const [a, c] of gap ? [[l, gap[0]], [gap[1], r]] : [[l, r]]) {
+    // The side rail already covers a remainder thinner than itself.
+    if (c - a < 0.25) continue
+    k.box(m.stone, (a + c) / 2, y + 0.28, b, c - a, 0.56, 0.43)
+    k.box(m.bronze, (a + c) / 2, y + 1.12, b, c - a, 0.17, 0.48)
+    for (let x = a + 0.37; x < c; x += 0.68) k.cyl(m.iron, x, y + 0.78, b, 0.096, 0.6, 0.16, 8)
+  }
 }
 
 export function sunCourt(k: Kit, m: Palette) {
@@ -242,7 +264,8 @@ export function sunCourt(k: Kit, m: Palette) {
 
 export function balcony(k: Kit, m: Palette) {
   slab(k, m.stone, 37.48, 43.72, 68, 76.18, upper)
-  parapet(k, m, 37.6, 43.6, 76, 68, upper)
+  const half = returning.width / 2
+  parapet(k, m, 37.6, 43.6, 76, 68, upper, [returning.x - half - 0.2, returning.x + half])
   for (const s of sides) {
     column(k, m, 40.6 + s * 2.56, y, 75.3, 4.04, 0.54)
     k.box(m.bronze, 40.6 + s * 2.29, upper + 0.003, 72, 0.08, 0.009, 8)

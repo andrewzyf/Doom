@@ -3,6 +3,7 @@ import { discoveries } from './discoveries'
 import { arsenal, laboratory } from './workshops'
 import { cloister, study, chamber } from './apartments'
 import { gateHall, sunCourt, balcony } from './court'
+import { returnStair } from './descent'
 import { Kit } from '../render/kit'
 import type { Palette } from '../render/materials'
 import { ceremony, highPassage } from './ceremonial'
@@ -15,6 +16,7 @@ import {
   library,
   suite,
   terrace,
+  descent,
   lab,
   armoury,
   type Space,
@@ -30,6 +32,7 @@ export function buildWings(m: Palette) {
     [library, study],
     [suite, chamber],
     [terrace, balcony],
+    [descent, returnStair],
     [armoury, arsenal],
     [lab, laboratory],
   ])
