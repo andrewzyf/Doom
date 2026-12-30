@@ -5,15 +5,17 @@ import type { Palette } from '../render/materials'
 import { upper } from './galleryRoom'
 import { flight, link, lower, piers, stair, stairHeight, procession } from './layout'
 import { column, halo, medallion, orb, shell, slab, wall } from './masonry'
+import { theme } from './furnish'
 import { sides } from './room'
 
-export function highPassage(k: Kit, m: Palette) {
+export function highPassage(k: Kit, base: Palette) {
+  const m = theme(base, { stone: base.frostwork, black: base.shade, iron: base.shade })
   shell(k, m, link)
   for (const e of ['front', 'back'] as const) {
     const w = wall(k, m, link, e)
     for (let i = 0; i < 5; i++) {
       const x = 6.6 + i * 2
-      w.glass(i % 2 ? m.jewel : m.side, x, 1.83, 1.12, 3.66)
+      w.glass(m.frost, x, 1.83, 1.12, 3.66)
       w.box(m.bronze, x - 0.85, 1.83, 0.21, 0.15, 4.6, 0.14)
     }
   }

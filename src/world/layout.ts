@@ -194,6 +194,29 @@ block(library, 50.1, 37.45, 4.52, 1.61)
 block(library, 50.1, 35.6, 1.46, 1.69)
 block(suite, 50.1, 63.88, 5.24, 6.49)
 block(suite, 50.1, 59.45, 3.84, 1.16)
+// Globe, longcase clock and the strip the ladder travels along.
+block(library, 46.7, 32.3, 1.7)
+block(library, 56.25, 38.5, 0.9, 1.7)
+block(library, 55.3, 43.4, 0.7, 6.85)
+// Hearth, a pair of chairs and the table between them.
+export const fireside = { x: 53.75, z: 55.6, spread: 1.45 }
+block(suite, 56.1, fireside.z, 1.1, 3.9)
+block(suite, fireside.x, fireside.z, 0.56)
+for (const s of [-1, 1]) block(suite, fireside.x, fireside.z + s * fireside.spread, 1.1)
+export const trusses = [32.88, 41, 45.6, 50.2, 58.1, 63.25]
+// Clipped evergreens stand against the piers, clear of all three doors.
+export const planters: [number, number][] = [
+  [38.18, 41],
+  [38.18, 50.2],
+  [38.18, 58.1],
+  [38.18, 63.25],
+  [43.02, 32.88],
+  [43.02, 45.6],
+  [43.02, 50.2],
+  [43.02, 63.25],
+]
+for (const [x, z] of planters) block(east, x, z, 0.74)
+block(entrance, 36.9, 62, 1.3, 3.2)
 export const armoury = space('armoury', 'Armoury', [1.6, 15.6, 44, 56], lower, [8.6, 54.6, 0], 9)
 export const lab = space('lab', 'Laboratory', [1.6, 15.6, 56, 68], lower, [8.6, 66.45, 0], 10)
 connect(armoury, stair, 'right', 52.5, 2.71)
@@ -209,7 +232,12 @@ for (const s of [-1, 1]) {
   block(lab, 8.6 + s * 3.92, 66.9, 1.78, 2.13)
 }
 block(armoury, 8.6, 44.65, 6.42, 1.34)
+block(armoury, 2.65, 54.2, 2.1, 3.5)
+block(armoury, 4.8, 54.8, 2.3, 1.5)
+block(armoury, 13.95, 55.12, 1.5, 0.96)
 block(lab, 8.6, 62, 4.46)
+block(lab, 2.4, 62, 1.56, 6.9)
+for (const s of [-1, 1]) block(lab, 15.05, 62 + s * 3.98, 1.06, 1.6)
 library.objects.push({ id: 'atlas', x: 50.1, y: upper + 1.35, z: 37.82, range: 3.84 })
 lab.objects.push({ id: 'core', x: 8.6, y: lower + 2.42, z: 62, range: 4.65 })
 court.objects.push({ id: 'solar', x: 26.6, y: lower + 2.63, z: 82, range: 5.74 })

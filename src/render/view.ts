@@ -8,6 +8,9 @@ import { PerformanceState } from '../game/performance'
 import { mountains } from '../world/sky'
 import { outdoors } from '../world/layout'
 import * as T from 'three'
+import { buildDoors } from '../world/doors'
+import { flock } from '../world/flock'
+import type { Moment } from '../world/furnish'
 import { buildWings } from '../world/wings'
 import { Portals } from './portals'
 import { architecture } from '../world/hall'
@@ -46,6 +49,12 @@ export class View {
   private clip = new T.Matrix4()
   private wings = buildWings(this.mats)
   private sky = mountains()
+  private doors = buildDoors(this.mats)
+  private birds = flock(this.mats)
+  private clock = 0
+  private calm = matchMedia('(prefers-reduced-motion: reduce)')
+  // Sounds raised by the scenery, played by whoever drives the view.
+  onSound: Moment['emit'] = () => {}
   private portals = new Portals()
   private pavingBounds = new T.Box3(new T.Vector3(-11, 0, -14), new T.Vector3(11, 0.09, gate.z))
   private reflectivity = 0
@@ -63,7 +72,7 @@ export class View {
   constructor(canvas: HTMLCanvasElement, art: T.Texture) {
     this.gallery = buildGallery(this.mats, art)
     const architecture = new T.Group()
-    architecture.add(this.model.room, this.gallery.room, ...this.wings.map((w) => w.group))
+    architecture.add(this.model.room, this.gallery.room, this.doors.group, ...this.wings.map((w) => w.group))
     this.economy = economy(architecture, this.mats)
     this.renderer = new T.WebGLRenderer({
       canvas,
@@ -75,7 +84,7 @@ export class View {
     this.renderer.info.autoReset = false
     this.renderer.toneMapping = T.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 0.98
-    this.scene.add(architecture, this.sky, this.audience.mesh, this.atmosphere.group)
+    this.scene.add(architecture, this.sky, this.audience.mesh, this.atmosphere.group, this.birds)
     this.camera.layers.enable(luminousLayer)
     this.scene.traverse((o) => {
       if (!(o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Sprite)) return
@@ -127,6 +136,7 @@ export class View {
       this.renderer.domElement.height,
       settings.quality === 'high',
     )
+    this.mats.pixels.value = this.renderer.domElement.height
     this.target.setSize(Math.max(4, p.reflection), Math.max(4, Math.round((p.reflection * h) / w)))
     this.dirty = true
   }
@@ -181,11 +191,28 @@ export class View {
     this.frustum.setFromProjectionMatrix(
       this.clip.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse),
     )
-    const visible = this.portals.update(player.room, c, this.frustum)
+    const wall = new Date()
+    const moment: Moment = {
+      t: time,
+      dt: Math.max(0, Math.min(0.1, time - this.clock)),
+      x: c.position.x,
+      y: c.position.y,
+      z: c.position.z,
+      hour:
+        wall.getHours() +
+        (wall.getMinutes() + (wall.getSeconds() + wall.getMilliseconds() / 1000) / 60) / 60,
+      calm: this.calm.matches,
+      emit: this.onSound,
+    }
+    this.clock = time
+    this.doors.update(moment, player.room)
+    const visible = this.portals.update(player.room, c, this.frustum, this.doors.sealed)
     // Include the balcony and distant skyline through either outside doorway.
     const outside = outdoors.some((r) => visible.has(r))
     if (outside) for (const r of outdoors) visible.add(r)
-    this.sky.visible = outside
+    this.sky.visible = this.birds.visible = outside
+    const sees = this.portals.sees.bind(this.portals)
+    this.doors.show(sees)
     this.atmosphere.update(
       time,
       this.renderer.domElement.height,
@@ -196,7 +223,10 @@ export class View {
     for (const w of this.wings) {
       w.group.visible = visible.has(w.space)
       if (!w.group.visible) continue
-      w.update?.(time)
+      if (w.spot) {
+        w.spot.group.visible = sees(w.space, w.spot.x, w.spot.z, w.spot.radius)
+      }
+      w.update?.(moment)
       w.rank?.update(time, c.position)
       if (w.books) {
         const limit = settings.quality === 'low' ? 17 : 26

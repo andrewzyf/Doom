@@ -132,6 +132,24 @@ export class Sound {
     this.strike(frequency * 4.19, 0.013, 1.3, t + 0.009)
     this.strike(325, 0.059, 1.1, t, true)
   }
+  // Doors, the forge and the clocks. Level falls with distance.
+  scenery(name: 'door' | 'strike' | 'tick', level = 1) {
+    const t = this.ctx?.currentTime
+    if (t === undefined || level < 0.03) return
+    if (name === 'door') {
+      this.strike(190, 0.4, 0.62, t, true)
+      this.strike(58, 0.13, 0.7, t)
+      this.strike(420, 0.2, 0.12, t + 0.54, true)
+    } else if (name === 'strike') {
+      this.strike(1180, 0.075 * level, 1.3, t)
+      this.strike(1873, 0.042 * level, 0.9, t)
+      this.strike(3110, 0.024 * level, 0.4, t)
+      this.strike(900, 0.4 * level, 0.09, t, true)
+    } else {
+      this.strike(1900, 0.24 * level, 0.035, t, true)
+      this.strike(310, 0.05 * level, 0.09, t)
+    }
+  }
   channel() {
     const t = this.ctx?.currentTime
     if (t === undefined) return

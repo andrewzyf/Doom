@@ -1,5 +1,17 @@
 # Palace checks
 
+## Interiors, doors and machinery
+
+[Library](library.jpg) · [Chamber](suite.jpg) · [Armoury](armoury.jpg) · [Laboratory](lab.jpg) · [Gate Hall](gate-hall.jpg) · [Cloister](cloister.jpg)
+
+- **Build.** All 39 tests, TypeScript and the Vite production build passed.
+- **Doors.** Tests run at sprint speed through all six doors both ways at 60 and 10 updates per second. Each door is fully open before the player reaches it and shut again afterwards. Chromium then walked all twelve crossings with the W key.
+- **Furniture.** A test floods each room at the player's walking radius and requires a route from the spawn to every exit. Another samples every moving part over 24 seconds, checks it stays inside its room and requires anything within reach to stand over a solid.
+- **Browser.** Chromium on Linux rendered all 13 rooms on Low, Medium and High in landscape and portrait. The tour ran for 20 seconds, and the Sun Stair loop was walked with keys and with an emulated touch stick. No console, page or asset errors appeared.
+- **Sound triggers.** With audio enabled, the number of sounds started matched the clock beats and hammer blows. With Reduce Motion the forge was silent. Nobody has listened to the result.
+- **Draw calls at each spawn, Medium, before and after.** Court 139 to 159, Sun Stair 141 to 174, High Passage 78 to 103, Library 42 to 80, Laboratory 45 to 62. The East Cloister fell from 155 to 142 because shut doors hide the rooms behind them. On High the court rose from 226 to 258.
+- **Limits.** Software rendering only. Frame rate on a physical iPad, WebKit and the audio mix were not checked for this revision.
+
 ## Sun Stair, atmosphere and contact shading
 
 [Sun Stair](sun-stair.jpg) · [Court](court.jpg) · [Terrace](terrace.jpg)

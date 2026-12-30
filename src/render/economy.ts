@@ -1,7 +1,7 @@
 import { caustics } from './caustics'
 import { galleryWash } from './galleryLight'
 import * as T from 'three'
-import type { Palette } from './materials'
+import { sway, type Palette } from './materials'
 
 // A single diffuse/Blinn pass for Low. No environment lookup, shadow
 // samples or offscreen reflection buffer. Keep the same artwork and scale.
@@ -13,15 +13,22 @@ export function economy(root: T.Object3D, palette: Palette) {
     const mat = obj.material
     originals.set(obj, mat)
     if (substitutes.has(mat)) return
-    const basic = new T.MeshBasicMaterial({ color: mat.color })
+    const cloth = mat.userData.cloth === true
+    const basic = new T.MeshBasicMaterial({ color: mat.color, map: mat.map, side: mat.side })
+    basic.customProgramCacheKey = () => (cloth ? 'plain-cloth' : 'plain')
     basic.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {
         grain: { value: palette.noise },
         windowPattern: { value: palette.jewel.map },
-        charge: palette.energy,
+        energy: palette.energy,
+        charge: palette.charge,
         seconds: palette.seconds,
         metal: { value: mat.metalness },
       })
+      if (cloth)
+        s.vertexShader =
+          'uniform float seconds;\n' +
+          s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + sway)
       s.vertexShader =
         'varying vec3 roomP, roomN;\n' +
         s.vertexShader.replace(
@@ -38,7 +45,7 @@ export function economy(root: T.Object3D, palette: Palette) {
         #include <project_vertex>`,
         )
       s.fragmentShader =
-        'varying vec3 roomP, roomN; uniform sampler2D grain; uniform float metal,charge;\n' +
+        'varying vec3 roomP, roomN; uniform sampler2D grain; uniform float metal,energy;\n' +
         galleryWash +
         caustics +
         s.fragmentShader.replace(
@@ -54,13 +61,13 @@ export function economy(root: T.Object3D, palette: Palette) {
         float pool=1./(1.+.28*f*f);
         outgoingLight=diffuseColor.rgb*(.58+.7*patina.x+.17*patina.y)*
           (.32+vec3(.68,.6,.46)*lambert+vec3(.85,.48,.17)*pool+spec*1.6)
-          + vec3(.02,.21,.12)*charge/(1.+.28*dot(p,p));
+          + vec3(.02,.21,.12)*energy/(1.+.28*dot(p,p));
         if(roomP.z>galleryStart) outgoingLight=galleryWash(roomP,diffuseColor.rgb,outgoingLight*1.6);
         else {
           outgoingLight=throneWash(roomP,outgoingLight);
           if(roomP.y<.013 && roomP.y>=0. && dot(roomP.xz,roomP.xz)<17.) {
             vec2 detail=roomP.xz*.24;
-            outgoingLight+=sealLight(roomP.xz,texture2D(grain,detail).rgb,texture2D(grain,detail*5.31).rgb,charge);
+            outgoingLight+=sealLight(roomP.xz,texture2D(grain,detail).rgb,texture2D(grain,detail*5.31).rgb,energy);
           }
         }
         #include <opaque_fragment>`,

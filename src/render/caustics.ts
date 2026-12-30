@@ -2,7 +2,6 @@
 // disc. Stationary mipmapped marble drives the small broken highlights.
 // Only the broad modulation changes with time, including at grazing angles.
 export const caustics = `
-uniform float seconds;
 vec3 sealLight(vec2 p, vec3 veins, vec3 flecks, float power) {
   float r=length(p);
   float stone=veins.r*.81+flecks.r*.19;

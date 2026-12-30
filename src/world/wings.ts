@@ -1,5 +1,8 @@
+import * as T from 'three'
 import { attendants } from './procession'
 import { discoveries } from './discoveries'
+import { greatClock, mechanisms } from './mechanisms'
+import type { Motion } from './furnish'
 import { arsenal, laboratory } from './workshops'
 import { cloister, study, chamber } from './apartments'
 import { gateHall, sunCourt, balcony } from './court'
@@ -43,7 +46,19 @@ export function buildWings(m: Palette) {
     const books = space === library ? group.getObjectByName('book-spines') : undefined
     const rank = space === stair ? attendants() : null
     if (rank) group.add(rank.mesh)
-    const update = discoveries(space, m, group)
-    return { space, group, books, update, rank }
+    const machinery = new T.Group()
+    group.add(machinery)
+    const found = discoveries(space, m, group),
+      moving = mechanisms(space, m, machinery)
+    // The clock hangs on a side wall that few sightlines reach.
+    const spot = space === entrance ? { group: machinery, ...greatClock } : undefined
+    const update: Motion | undefined =
+      found || moving
+        ? (now) => {
+            found?.(now.t)
+            moving?.(now)
+          }
+        : undefined
+    return { space, group, books, update, rank, spot }
   })
 }

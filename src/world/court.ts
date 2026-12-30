@@ -4,9 +4,11 @@ import type { Palette } from '../render/materials'
 import { courtPosts, entrance, lower as y, returning } from './layout'
 import { column, halo, medallion, orb, shell, slab, wall } from './masonry'
 import { upper } from './galleryRoom'
+import { hanging, theme } from './furnish'
 import { sides } from './room'
 
-export function gateHall(k: Kit, m: Palette) {
+export function gateHall(k: Kit, base: Palette) {
+  const m = theme(base, { stone: base.sandstone, black: base.umber, iron: base.umber })
   shell(k, m, entrance)
   medallion(k, m, 26.6, y, 62, 4.33)
   for (const s of sides) {
@@ -22,12 +24,13 @@ export function gateHall(k: Kit, m: Palette) {
     for (const e of ['front', 'back'] as const) {
       const w = wall(k, m, entrance, e)
       for (let i = -1; i <= 1; i++)
-        w.glass(i === 0 ? m.main : m.jewel, x + i * 1.66, y + 6, 1.24, i === 0 ? 10.4 : 8.2)
-      w.glass(m.side, 26.6 + s * 1.72, y + 10.2, 3.22, 4.15)
+        w.glass(m.dawn, x + i * 1.66, y + 6, 1.24, i === 0 ? 10.4 : 8.2)
+      w.glass(m.dawn, 26.6 + s * 1.72, y + 10.2, 3.22, 4.15)
+      const [, v] = w.pos(0, 0.36)
+      hanging(k, m, m.pennon, 26.6 + s * 3.42, y + 7.7, v, 1.4, 4.9, w.yaw)
     }
     const flank = wall(k, m, entrance, s < 0 ? 'left' : 'right')
-    for (const z of [58.3, 65.7]) flank.glass(m.jewel, z, y + 6, 1.79, 10.4)
-    if (s === 1) flank.glass(m.main, 62, y + 6, 3.6, 11)
+    for (const z of [58.3, 65.7]) flank.glass(m.dawn, z, y + 6, 1.79, 10.4)
   }
   for (let i = 0; i < 3; i++) {
     const r = 2.22 - i * 0.51,
@@ -42,6 +45,12 @@ export function gateHall(k: Kit, m: Palette) {
     }
   }
   halo(k, m, 26.6, y + 6.36, 62, 7, 0xffb356, 0.38)
+  // A plinth and rail keep visitors clear of the great pendulum.
+  k.box(m.stone, 36.95, y + 0.24, 62, 1.24, 0.48, 3.1)
+  k.box(m.gold, 36.95, y + 0.47, 62, 1.27, 0.05, 3.13)
+  k.box(m.bronze, 36.36, y + 1.02, 62, 0.07, 0.07, 3.1)
+  for (let i = -3; i <= 3; i++) k.cyl(m.bronze, 36.36, y + 0.74, 62 + i * 0.5, 0.026, 0.52)
+  halo(k, m, 36.5, y + 7.6, 62, 7.5, 0xffc27a, 0.32)
 }
 
 function facade(k: Kit, m: Palette) {
